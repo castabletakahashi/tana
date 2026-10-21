@@ -10265,7 +10265,7 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
            マスタCSVの読み込みは統合(端末の未共有の変更を残す)/ GEN向けCSVは Shift-JIS を選べる /
            ホーム画面以外で開いた時・書き出し忘れの警告 / 書き出したCSVから履歴を戻す
    ========================================================= */
-const APP_VERSION = 'file-3.10';
+const APP_VERSION = 'file-3.11';
 /* v3.2(2026-10-05)運用の決定: 再カウントは紙で行い、修正は管理者が「集約CSV」に直接行う。
    アプリの再修正モード・PCで数を直す機能は画面から隠す(仕組みは残す。true にすれば戻る) */
 const FEATURE_RECOUNT = false;
@@ -10755,6 +10755,26 @@ function parseMchgCsv(file) {
   return rows.slice(1).map(r => { const o = { ファイル名: file.name }; MCHG_COLS.forEach(c => o[c] = ix[c] >= 0 ? String(r[ix[c]] ?? '').trim() : ''); return o; })
     .filter(o => o.Kind === MCHG_KIND && o.Title && o.ItemName);
 }
+/* v3.11 集計の続き: 選んだCSVの明細と「集計したか」を棚卸回ごとにこのPCに保存する。
+   ブラウザを閉じても・PCを再起動しても・日をまたいでも、集計の画面を開くと前回の集計に戻る(数え直した数 f_adj・在庫リスト f_book は前から保存している) */
+const AGG_KEY = 'f_aggsave';
+function saveAggState() {
+  const A = S.agg; if (!S.session) return;
+  const all = LS.get(AGG_KEY, {});
+  all[S.session] = { at: nowIso(), files: A.files, skipped: A.skipped || [], rows: A.rows, mchg: A.mchg || [], ran: !!A.result };
+  for (const k of Object.keys(all).sort((a, b) => String(all[b].at).localeCompare(String(all[a].at))).slice(3)) delete all[k];   // 新しい3つの棚卸回だけ残す
+  try { localStorage.setItem(LS_NS + AGG_KEY, JSON.stringify(all)); A.saveErr = ''; }
+  catch (e) { A.saveErr = 'このPCに集計を保存できませんでした(容量が足りない、またはプライベートウィンドウ)。ブラウザを閉じると、CSVを選び直す必要があります'; }
+}
+function restoreAggState() {
+  const A = S.agg; if (A.rows.length || !S.session) return;
+  const sv = LS.get(AGG_KEY, {})[S.session]; if (!sv || !sv.rows || !sv.rows.length) return;
+  A.files = sv.files || []; A.rows = sv.rows; A.mchg = sv.mchg || []; A.skipped = sv.skipped || []; A.restoredAt = sv.at;
+  if (!A.book) { const sb = savedBook(); if (sb && !sb.flagOnly) A.book = sb.map; }
+  if (sv.ran) runAgg();
+}
+function clearAggState() { const all = LS.get(AGG_KEY, {}); delete all[S.session]; LS.set(AGG_KEY, all); }
+const resetAggMem = () => Object.assign(S.agg, { files: [], rows: [], mchg: [], skipped: [], result: null, done: null, restoredAt: '', err: '' });   // 棚卸回が変わった時
 function loadAggFiles(files) {
   const A = S.agg; A.err = '';
   const all = []; const names = []; const mch = []; const skipped = [];
@@ -10773,7 +10793,7 @@ function loadAggFiles(files) {
   A.mchg = mch; A.skipped = skipped;
   const seen = new Set(), uniq = [];
   for (const r of all) { if (seen.has(r.Title)) continue; seen.add(r.Title); uniq.push(r); }
-  A.files = names; A.rows = uniq; A.result = null;
+  A.files = names; A.rows = uniq; A.result = null; A.restoredAt = ''; A.done = null;
   const sessions = [...new Set(uniq.map(r => r.Session))];
   if (sessions.length > 1) A.err = `棚卸回が混ざっています(${sessions.join(' / ')})。設定の棚卸回「${S.session}」の分だけを集計します`;
   if (!uniq.some(r => r.Session === S.session)) A.err = `選んだCSVに棚卸回「${S.session}」の明細がありません。設定の棚卸回を確認してください(CSVの棚卸回: ${sessions.join(' / ') || 'なし'})`;
@@ -11007,7 +11027,7 @@ async function loadSetFile() {
     book.set(code, { code, name: m[code].ItemName, spec: m[code].Spec, unit: m[code].Unit, qty: g(r, 'InStock') === '1' ? 1 : 0 });
   }
   book.flagOnly = true;
-  if (S.session !== ses) { S.session = ses; LS.set('f_session', ses); S.exportInfo = null; LS.del('f_export'); }
+  if (S.session !== ses) { S.session = ses; LS.set('f_session', ses); S.exportInfo = null; LS.del('f_export'); resetAggMem(); }
   const tp = g(data[0], 'TargetPrefixes').split('|').filter(Boolean).join(','); if (tp) { S.cfg.TargetPrefixes = tp; LS.set('f_cfg', S.cfg); }
   saveMaster(m); LS.set('f_master_at', f.name); saveBook(book, f.name); S.agg.result = null;
   toast(`棚卸セットを読み込みました: 棚卸回 ${ses}・品目 ${data.length}件・在庫がある品目 ${todoItems().all.length}`, 5000);
@@ -11022,7 +11042,7 @@ async function prepSet(files, ses) {
     if (rows[hi].some(x => String(x).trim() === '理論在庫数')) { K = genStockList(rows); names.stock = f.name; } else { M = genMasterRecs(rows); names.master = f.name; }
   }
   if (!M || !K) throw new Error(`${!M ? '品目マスタ' : '在庫リスト'}のファイルがありません。GEN の「品目マスタ」と「在庫リスト」のエクセル出力を、2つまとめて選んでください(Ctrl を押しながらクリック)`);
-  if (S.session !== ses) { S.session = ses; LS.set('f_session', ses); S.agg.book = null; }
+  if (S.session !== ses) { S.session = ses; LS.set('f_session', ses); S.agg.book = null; resetAggMem(); }
   if (M.full) {   // 安全装置: API のファイルに今の品目がほとんど入っていない時は止める(品目を「GENにない」にしすぎないように)
     const cur = Object.values(master()).filter(o => o.Source !== 'APP' && o.InGen !== false), found = cur.filter(o => M.has(o.Title)).length;
     if (cur.length >= 20 && found < Math.floor(cur.length / 2)) throw new Error(`API のファイル(${names.master})に、今の品目マスタの品目がほとんど入っていません(${found} / ${cur.length})。ファイルを確かめてください`);
@@ -11356,6 +11376,8 @@ function scrAgg() {
     <p class="muted small">上から順に進めます。棚卸回: <b>${esc(S.session || '未設定')}</b>。Excel は使いません。</p>
     ${A.err ? `<div class="err">${esc(A.err)}</div>` : ''}
 
+    ${A.restoredAt ? `<div class="note"><b>前回の集計の続きです</b>(${fmtT(A.restoredAt)} に保存・CSV ${A.files.filter(f => f.kind === 'カウント').length}ファイル・数え直しの数 ${Object.keys(adjOf()).length}件)。このまま 3〜5 を続けられます。遅れて届いたCSVがある時は、1 で<b>全員分をもう一度</b>選び直して「集計する」(数え直しの数は残ります)。</div>` : ''}
+    ${A.saveErr ? `<div class="err">${esc(A.saveErr)}</div>` : ''}
     ${step(1, '全員のCSVを選ぶ', 'Teams の「棚卸」')}
     <button class="btn primary block" data-act="aggPick">CSVをまとめて選ぶ</button>
     ${A.files.length ? `<table class="diff" style="margin-top:8px"><tr><th>ファイル</th><th>担当者</th><th>行</th></tr>${A.files.map(f => `<tr><td>${esc(f.name)}${f.kind === 'マスタ変更' ? ' <span class="pill warn">マスタ変更</span>' : ''}${f.session && f.session !== S.session ? ' <span class="pill bad">別の棚卸回</span>' : ''}</td><td>${esc(f.counters)}</td><td>${f.n}</td></tr>`).join('')}</table>
@@ -11402,6 +11424,9 @@ function scrAgg() {
         <div class="field"><label for="agLoc">ロケーションコード(13桁)</label><input type="text" id="agLoc" value="${esc(o.loc)}"></div>
         <div class="field"><label for="agEnc">文字コード</label><select id="agEnc"><option value="sjis" ${(o.enc || 'sjis') === 'sjis' ? 'selected' : ''}>Shift-JIS(従来どおり)</option><option value="utf8" ${o.enc === 'utf8' ? 'selected' : ''}>UTF-8(BOM付き)</option></select></div>
       </details>
+      <details style="margin-top:8px"><summary class="small">最初からやり直す</summary>
+        <p class="muted small">この棚卸回の、保存している集計(選んだCSV)と数え直しの数を消します。印刷した差異リストに書いた数も入れ直しになります。</p>
+        <button class="btn danger block ${S.armed === 'aggReset' ? 'armed' : ''}" data-act="aggReset">${S.armed === 'aggReset' ? 'もう一度押すと消します' : '保存した集計と数え直しの数を消す'}</button></details>
       <details style="margin-top:8px"><summary class="small">Excel で直す方法(以前のやり方・ふだんは使わない)</summary>
         <div class="row" style="margin-top:8px"><button class="btn" data-act="aggExShu">集約CSVをダウンロード</button><button class="btn" data-act="aggExAll">集計CSV(全品目・詳しい)</button></div>
         <p class="muted small">集約CSVを Excel で直した時は、管理者メニュー → その他 →「集約CSVを GEN 用に整える」に通してから取り込みます。</p></details>
@@ -11604,7 +11629,7 @@ function scrGuide() {
       <li><b>4</b> 紙と同じ順番(品目コード順)で「<b>数え直した数</b>」を入れる(Enter で次の行。<b>空欄は集計の数のまま</b>)</li>
       <li><b>5</b>「<b>GEN取込CSVを作る</b>」→ GEN取込_….csv と 修正記録_….csv ができる</li>
       <li>GEN取込_….csv を <b>サイボウズの専用チャットで総務へ提出</b> → <b>棚卸完了</b>(修正記録は Teams の「棚卸」に保存)</li></ol>
-      <p class="muted small">提出した後に数を直した時は、作り直して提出し直します。</p>`),
+      <p class="muted small">提出した後に数を直した時は、作り直して提出し直します。</p><p class="small"><b>日をまたいでも大丈夫</b>: 集計(選んだCSV)と数え直した数はこのPCに保存されます。ブラウザを閉じても・PCを再起動しても、集計の画面を開けば続きから入れられます(同じPC・同じブラウザで。プライベートウィンドウは不可)。</p>`),
   ].join('');
   const faq = sec('困った時', `<table class="diff">
     <tr><td>上に黄色い「Safari で開いています」</td><td>ホーム画面の「棚卸カウント」から開き直す</td></tr>
@@ -11613,6 +11638,7 @@ function scrGuide() {
     <tr><td>「新しい版のアプリが届きました」</td><td>「開き直す」を押す(登録は消えない)</td></tr>
     <tr><td>iPhone を替えた・データが消えた</td><td>書き出し →「書き出したCSVから履歴を戻す」</td></tr>
     <tr><td>集計に名前が足りない</td><td>その人に Teams の「棚卸」へ送ってもらう</td></tr>
+    <tr><td>集計の途中でブラウザを閉じた</td><td>同じPCで集計の画面を開けば続きから(遅れて届いたCSVは、全員分を選び直して「集計する」)</td></tr>
     <tr><td>「2つまとめて選んでください」</td><td>Ctrl を押しながら2つクリックして選び直す</td></tr>
     <tr><td>それ以外</td><td>無理に進めずに、管理者に聞く</td></tr></table>`);
   return bar('運用マニュアル') + `<main>
@@ -11636,7 +11662,8 @@ function go(screen) {
   if (screen === 'guide' && S.screen !== 'guide') { S.guideFrom = S.screen; S.guideRole = ['tools', 'agg', 'book'].includes(S.screen) ? 'admin' : 'count'; }   // v3.10 運用マニュアル
   if (screen === 'tools' && S.screen === 'setting') S.tools = { master: null, stock: null, shu: null, err: '' };   // 設定から開き直した時は前の結果を消す
   S.armed = null; S.screen = screen;
-  if (screen === 'agg' && !S.agg.book) { const sb = savedBook(); if (sb && !sb.flagOnly) S.agg.book = sb.map; }   // 棚卸の前に読み込んだ帳簿在庫を使う(配布用=数なしは照合に使えない)
+  if (screen === 'agg' && !S.agg.book) { const sb = savedBook(); if (sb && !sb.flagOnly) S.agg.book = sb.map; }
+  if (screen === 'agg' || screen === 'tools') restoreAggState();   // v3.11 前回の集計の続き   // 棚卸の前に読み込んだ帳簿在庫を使う(配布用=数なしは照合に使えない)
   if (screen === 'book') S.bookUi.err = '';
   window.scrollTo(0, 0); render();
 }
@@ -11866,7 +11893,7 @@ const ACTIONS = {
     render(); },
   saveBasic: () => { const raw = $('#sesIn').value.trim(), ses = raw ? normSession(raw) : S.session; if (raw && !ses) return toast('棚卸回は「年-月」で入れてください(例 2026-11)', 4000);
     const name = $('#nameIn').value.trim(); if (!name) return toast('担当者の名前を入れてください');
-    if (ses !== S.session) { S.session = ses; LS.set('f_session', ses); S.exportInfo = null; LS.del('f_export'); S.agg.book = null; S.agg.result = null; }
+    if (ses !== S.session) { S.session = ses; LS.set('f_session', ses); S.exportInfo = null; LS.del('f_export'); S.agg.book = null; resetAggMem(); }
     S.user = { name, email: $('#mailIn').value.trim() }; LS.set('f_user', S.user); toast('保存しました'); render(); },
   saveTarget: () => {
     const sel = [...document.querySelectorAll('.tpx')].filter(x => x.checked).map(x => x.value);
@@ -11876,7 +11903,7 @@ const ACTIONS = {
     S.cfg.TargetPrefixes = list.join(','); LS.set('f_cfg', S.cfg); S.agg.result = null;
     toast(`棚卸対象を ${list.join('・')} にしました(${Object.values(master()).filter(isTarget).length}品目)`, 4500); render(); },
   saveCfg: () => { document.querySelectorAll('[data-cfg]').forEach(el => S.cfg[el.dataset.cfg] = el.value.trim()); LS.set('f_cfg', S.cfg); toast('保存しました'); render(); },
-  aggPick: async () => { const fs = await pickFiles(); if (!fs.length) return; try { loadAggFiles(fs); } catch (e) { S.agg.err = e.message; } render(); },
+  aggPick: async () => { const fs = await pickFiles(); if (!fs.length) return; try { loadAggFiles(fs); saveAggState(); } catch (e) { S.agg.err = e.message; } render(); },
   aggBookFile: async () => { const [r] = await pickRaw(false); if (!r) return; const f = { name: r.name, text: '' }; const map = parseBook(await readTableFile(r));
     if (map.flagOnly) return toast('これは配布用の在庫リスト(数なし)です。照合には「在庫リスト_管理者用_….csv」を選んでください', 6000);
     S.agg.bookText = f.text; S.agg.book = map; if (map.size && S.session) saveBook(map, f.name); S.agg.result = null; S.agg.showBook = false; toast(`帳簿 ${map.size}品目`); render(); },
@@ -11894,7 +11921,8 @@ const ACTIONS = {
     toast(`帳簿在庫 ${map.size}品目を保存しました(${S.session})` + (ng ? `。登録できない品目が ${ng}件あります` : ''), 5000); render();
   },
   clearBook: () => { if (S.armed !== 'clearBook') { S.armed = 'clearBook'; return render(); } clearBook(); S.agg.book = null; S.agg.result = null; S.armed = null; toast('この棚卸回の帳簿在庫を消しました'); render(); },
-  aggRun: () => { if (!S.session) return toast('設定で棚卸回を入れてください'); runAgg(); toast('集計しました'); render(); },
+  aggRun: () => { if (!S.session) return toast('設定で棚卸回を入れてください'); runAgg(); saveAggState(); toast('集計しました(このPCに保存しました。閉じても続きから再開できます)', 3500); render(); },
+  aggReset: () => { if (S.armed !== 'aggReset') { S.armed = 'aggReset'; return render(); } clearAggState(); saveAdj({}); resetAggMem(); S.armed = null; toast('保存していた集計と数え直しの数を消しました。CSVを選び直してください', 4500); render(); },
   aggExGen: () => { const o = S.agg.opt, R = S.agg.result; if (!R) return; if (!o.date) return toast('棚卸日を入れてください'); const d = o.date.replace(/-/g, '/');
     const rows = R.rows.filter(aggOut).sort((a, b) => a.code.localeCompare(b.code)).map(r => [d, r.code, o.loc || '0000000000000', '', r.qty]); if (!rows.length) return toast('出力できる品目がありません');
     downloadFile(genFile(`GEN取込_${fileSafe(S.session)}.csv`, csv(['棚卸日', '品目コード (品目)', 'ロケーションコード (ロケーション)', '製番(ロット品目の場合は「製番」列にロット番号を入力してください)', '棚卸数'], rows))); },
