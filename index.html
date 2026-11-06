@@ -11626,7 +11626,7 @@ function scrSetting() {
     </div>
     <h2>一括リセット(この端末を最初の状態に戻す)</h2>
     <div class="panel stack">
-      <p class="muted small">テストの後や、端末を別の人に渡す時に使います。<b>全部の棚卸回の登録明細</b>(${log().length}件)・品目マスタ・棚卸セット(帳簿)・棚卸回・書き出しの記録・再修正データ・集計の保存を、この端末から消します。<b>担当者の名前・メール・カメラの設定は残します。</b>Teams やフォルダに書き出したCSVは消えません。</p>
+      <p class="muted small">テストの後や、端末を別の人に渡す時に使います。<b>全部の棚卸回の登録明細</b>(${log().length}件)・品目マスタ・棚卸セット(帳簿)・棚卸回・書き出しの記録・再修正データ・集計の保存を、この端末から消します。<b>担当者の名前・メール・カメラの設定は残します。</b>消えるのはこのアプリの棚卸のデータだけで、スマホの写真・ファイル・ほかのアプリ、Teams やフォルダに書き出したCSVは消えません。</p>
       ${unexported().length ? `<div class="note">書き出していない登録が <b>${unexported().length}件</b> あります。先に「書き出し」で保存してください。</div>` : ''}
       <button class="btn danger block ${S.armed === 'resetAll' ? 'armed' : ''}" data-act="resetAll">${S.armed === 'resetAll' ? 'もう一度押すと全部消します' : '一括リセット(この端末のデータを全部消す)'}</button>
     </div>
