@@ -64,6 +64,17 @@ input[type=text],input[type=email],input[type=number],input[type=date],input[typ
 textarea{min-height:160px;font-size:13px;font-family:ui-monospace,Menlo,Consolas,monospace}
 .qty{font-family:var(--fig);font-size:40px;font-weight:700;text-align:right;padding:6px 14px;min-height:64px;font-variant-numeric:tabular-nums}
 .conv{font-family:var(--fig);text-align:right;color:var(--steel);font-size:15px;margin-top:4px;font-variant-numeric:tabular-nums}
+/* v3.12 数量の電卓 */
+.calc-btn{flex:none!important;width:84px;font-size:15px}
+.calc-btn.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.calc{margin-top:8px;background:var(--panel);border:1px solid var(--line);padding:10px}
+.calc-disp{background:var(--concrete);border:1px solid var(--line);border-radius:6px;padding:6px 12px;text-align:right;font-family:var(--fig);font-variant-numeric:tabular-nums}
+.calc-expr{font-size:18px;color:var(--steel);word-break:break-all;min-height:24px}
+.calc-res{font-size:30px;font-weight:700}
+.calc-keys{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px}
+.ck{min-height:54px;font-size:24px;font-weight:700;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink);cursor:pointer;font-family:var(--fig);touch-action:manipulation}
+.ck.op{background:var(--concrete)}
+.ck.ok{background:var(--primary);border-color:var(--primary);color:var(--primary-ink);font-size:18px;grid-column:span 3}
 
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:48px;padding:10px 16px;border-radius:6px;border:1px solid var(--line);background:var(--panel);font-weight:700;cursor:pointer;text-decoration:none;color:var(--ink)}
 .btn.primary{background:var(--primary);border-color:var(--primary);color:var(--primary-ink)}
@@ -10265,7 +10276,9 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
            マスタCSVの読み込みは統合(端末の未共有の変更を残す)/ GEN向けCSVは Shift-JIS を選べる /
            ホーム画面以外で開いた時・書き出し忘れの警告 / 書き出したCSVから履歴を戻す
    ========================================================= */
-const APP_VERSION = 'file-3.11';
+const APP_VERSION = 'file-3.12';
+/* v3.12(2026-11-06): 設定 →「一括リセット」(この端末のデータを全部消す。名前・メール・カメラの設定は残す)と、
+   数量の横の「電卓」(足し算・引き算・掛け算・割り算。掛け算・割り算が先)。数量の欄に「12*4+5」のような式を直接入れても計算する */
 /* v3.2(2026-10-05)運用の決定: 再カウントは紙で行い、修正は管理者が「集約CSV」に直接行う。
    アプリの再修正モード・PCで数を直す機能は画面から隠す(仕組みは残す。true にすれば戻る) */
 const FEATURE_RECOUNT = false;
@@ -10318,6 +10331,24 @@ const uuid = () => (crypto.randomUUID ? crypto.randomUUID() :
 const nowIso = () => new Date().toISOString();
 const num = v => { if (v === '' || v == null) return null; const n = parseFloat(String(v).replace(/[,\s，]/g, '')); return isNaN(n) ? null : n; };
 const rnd = x => Math.round((x || 0) * 1e6) / 1e6;
+/* v3.12 数量の計算式(電卓・数量の欄に直接入れた式)。使える記号は + − × ÷ だけ(eval は使わない)。掛け算・割り算を先に計算。
+   最後の記号は無視(「12+」= 12)。形がおかしい・0で割る時は null */
+function calcEval(s) {
+  const t = String(s ?? '').normalize('NFKC').replace(/[,\s]/g, '').replace(/[×xX]/g, '*').replace(/÷/g, '/').replace(/[−–]/g, '-').replace(/[+\-*/]+$/, '');
+  const N = '(?:\\d+\\.?\\d*|\\.\\d+)';
+  if (!t || !new RegExp(`^${N}(?:[+\\-*/]${N})*$`).test(t)) return null;
+  const tok = t.match(/\d+\.?\d*|\.\d+|[+\-*/]/g), terms = [parseFloat(tok[0])];
+  for (let i = 1; i < tok.length; i += 2) {
+    const op = tok[i], n = parseFloat(tok[i + 1]);
+    if (op === '+') terms.push(n); else if (op === '-') terms.push(-n);
+    else if (op === '*') terms[terms.length - 1] *= n;
+    else { if (n === 0) return null; terms[terms.length - 1] /= n; }
+  }
+  const r = rnd(terms.reduce((a, b) => a + b, 0));
+  return isFinite(r) ? r : null;
+}
+// 数量の欄の値: 式(記号が入っている)なら計算、ふつうの数ならそのまま
+const qtyVal = v => { const s = String(v ?? '').normalize('NFKC').trim(); if (!s) return null; return /[+*/×÷−]|\d\s*-/.test(s) ? calcEval(s) : num(s); };
 const toBool = v => v === true || /^(true|はい|yes|1)$/i.test(String(v ?? '').trim());
 const fmtN = n => (n == null || n === '') ? '—' : Number(n).toLocaleString('ja-JP', { maximumFractionDigits: 3 });
 const pad = n => String(n).padStart(2, '0');
@@ -10474,6 +10505,7 @@ const S = {
          opt: { date: '', loc: '0000000000000', incDiff: false, zeroUncounted: false, enc: 'sjis', ...LS.get('f_agg_opt', {}) } },
   rcMode: LS.get('f_rc_mode', false),   // 再修正モード(再カウント担当の端末)
   rcReason: {},                         // 再修正で選んだ理由 {品目コード: 理由}
+  calc: { open: false, code: '', expr: '' },   // v3.12 数量の電卓(開いた時の品目コード。品目が変わったら出さない)
 };
 function seedCfg() { const c = {}; for (const a of CONFIG_SEED) c[a[0]] = a[1]; return c; }
 if (!Object.keys(S.cfg).length) { S.cfg = seedCfg(); LS.set('f_cfg', S.cfg); }
@@ -10530,7 +10562,7 @@ function register() {
   if (!S.user.name) return toast('先に設定で担当者の名前を入れてください');
   if (!it) {   // v3.6: マスタにない品物は、品名などのメモを付けて「マスタ外」として記録する(集計では「帳簿なし」。管理者が判断する)
     const memo = String(S.unkName || '').trim(); if (!memo) return toast('マスタにない品物です。品名などのメモを入れてください');
-    const q0 = num(S.qty); if (q0 == null || q0 < 0) return toast('数量を入力してください');
+    const q0 = qtyVal(S.qty); if (q0 == null || q0 < 0) return toast(String(S.qty).trim() ? '数量(式)を確かめてください' : '数量を入力してください');
     saveLog(log().concat({ Title: uuid(), Session: S.session, ItemCode: code, ItemName: '【マスタ外】' + memo, Location: S.loc.trim(), InputQty: q0, PackName: '', Factor: 1, Qty: rnd(q0),
       EntryType: 'count', Round: 1, Counter: S.user.name, CounterEmail: S.user.email || '', ScannedAt: nowIso(), Note: 'マスタ外', AppVersion: APP_VERSION }));
     toast(`マスタ外として記録しました ${fmtN(q0)}(管理者が確認します)`, 3500); S.code = ''; S.codeQuery = ''; S.qty = ''; S.unkName = ''; S.packIdx = 0; return render();
@@ -10538,7 +10570,7 @@ function register() {
   const rc = rcItem(code);   // v3.0: 再修正の対象なら「第n回」の再修正として登録する
   if (rc && !rcOn()) return toast('この品目は再修正の対象です。「再修正」画面で再修正モードを始めてから登録してください', 4500);
   if (!rc && rcOn()) return toast('再修正モード中です。再修正の対象ではない品目は登録できません(「再修正」画面でモードを終えると普段の登録に戻ります)', 5000);
-  const q = num(S.qty); if (q == null || q < 0) return toast('数量を入力してください');
+  const q = qtyVal(S.qty); if (q == null || q < 0) return toast(String(S.qty).trim() ? '数量(式)を確かめてください' : '数量を入力してください');
   const p = packs(it)[S.packIdx] || packs(it)[0];
   const rs = rc ? (S.rcReason[code] || '') : '';
   const e = { Title: uuid(), Session: S.session, ItemCode: code, ItemName: it.ItemName, Location: S.loc.trim(), InputQty: q, PackName: p.n, Factor: p.f, Qty: rnd(q * p.f),
@@ -11152,10 +11184,39 @@ function tabs() {
   const cur = { masterEdit: 'master', masterImport: 'master', agg: 'setting', book: 'setting', tools: 'setting', guide: 'setting', todo: 'scan' }[S.screen] || S.screen;
   return `<nav class="tabs" aria-label="画面"><div class="in">${t.map(([k, l, ic, b]) => `<button data-go="${k}" ${cur === k ? 'aria-current="page"' : ''}>${ic}${b ? `<span class="badge">${b}</span>` : ''}<span>${l}</span></button>`).join('')}</div></nav>`;
 }
+/* v3.12 数量の欄+電卓。電卓は開いた時の品目の間だけ出す(読み直したら閉じる) */
+const calcIsOpen = () => S.calc.open && S.calc.code === S.code;
+function qtyField(label, conv) {
+  const c = calcIsOpen();
+  return `<div class="field"><label for="qtyIn">${label}</label>
+    <div class="row"><input type="text" inputmode="decimal" id="qtyIn" class="qty" value="${esc(S.qty)}" placeholder="0" autocomplete="off" enterkeyhint="done"><button type="button" class="btn calc-btn ${c ? 'on' : ''}" data-act="calcToggle" aria-expanded="${c}">${c ? '閉じる' : '電卓'}</button></div>
+    ${conv != null ? `<div class="conv" id="conv">${conv}</div>` : ''}${c ? calcPad() : ''}</div>`;
+}
+function calcDisp() {
+  const e = S.calc.expr, r = calcEval(e);
+  return `<div class="calc-expr">${esc(e.replace(/\*/g, '×').replace(/\//g, '÷').replace(/-/g, '−')) || '&nbsp;'}</div><div class="calc-res">= ${r == null ? (e ? '?' : '0') : fmtN(r)}</div>`;
+}
+function calcPad() {
+  const keys = ['7', '8', '9', '/', '4', '5', '6', '*', '1', '2', '3', '-', '0', '.', 'BS', '+'], lab = { '/': '÷', '*': '×', '-': '−', BS: '⌫' };
+  return `<div class="calc" role="group" aria-label="電卓"><div class="calc-disp" id="calcDisp" aria-live="polite">${calcDisp()}</div>
+    <div class="calc-keys">${keys.map(k => `<button type="button" class="ck ${/^[\d.]$/.test(k) ? '' : 'op'}" data-calc="${k}" aria-label="${k === 'BS' ? '1文字消す' : lab[k] || k}">${lab[k] || k}</button>`).join('')}
+      <button type="button" class="ck op" data-calc="C" aria-label="全部消す">C</button><button type="button" class="ck ok" data-act="calcApply">この数を入れる</button></div>
+    <p class="muted small" style="margin:6px 0 0">掛け算・割り算を先に計算します(例 12×4+5 = 53)。</p></div>`;
+}
+function calcKey(k) {
+  let e = S.calc.expr; const last = e.slice(-1), isOp = c => /[+\-*/]/.test(c);
+  if (k === 'C') e = '';
+  else if (k === 'BS') e = e.slice(0, -1);
+  else if (isOp(k)) { if (!e) return; e = isOp(last) ? e.slice(0, -1) + k : e + k; }
+  else if (k === '.') { const cur = e.split(/[+\-*/]/).pop(); if (cur.includes('.')) return; e += cur ? '.' : '0.'; }
+  else e += k;
+  if (e.length > 40) return toast('式が長すぎます');
+  S.calc.expr = e; const d = $('#calcDisp'); if (d) d.innerHTML = calcDisp();
+}
 function scrScan() {
   const code = S.code.trim(), it = code ? lookup(code) : null, unknown = code && !it;
   const ps = it ? packs(it) : [], p = ps[S.packIdx] || ps[0];
-  const conv = it && num(S.qty) != null && p && p.f !== 1 ? `= ${fmtN(rnd(num(S.qty) * p.f))} ${esc(it.Unit || '')}` : '';
+  const qv = qtyVal(S.qty), conv = !it || qv == null || !p ? '' : p.f !== 1 ? `= ${fmtN(rnd(qv * p.f))} ${esc(it.Unit || '')}` : (num(S.qty) !== qv ? `= ${fmtN(qv)} ${esc(it.Unit || '')}` : '');
   const rc = it ? rcItem(code) : null, rcm = rcOn();
   const mine = !code ? [] : rc ? rcRows(code, rc.round) : sessionLog().filter(e => e.ItemCode === code);
   const sum = rnd(mine.reduce((s, e) => s + e.Qty, 0));
@@ -11179,12 +11240,11 @@ function scrScan() {
     <div id="sugg">${S.codeQuery ? suggHtml(S.codeQuery) : ''}</div>
     ${unknown && !rcm ? `
     <div class="field"><label for="unkName">品名などのメモ(必須)</label><input type="text" id="unkName" value="${esc(S.unkName || '')}" autocomplete="off" placeholder="例 ○○のパレット(コードなし)"></div>
-    <div class="field"><label for="qtyIn">数量</label><input type="text" inputmode="decimal" id="qtyIn" class="qty" value="${esc(S.qty)}" placeholder="0" autocomplete="off" enterkeyhint="done"></div>
+    ${qtyField('数量', null)}
     <button class="btn block" style="margin-top:12px" data-act="register">マスタ外として記録</button>` : ''}
     ${it ? `
     ${ps.length > 1 || it.Packs ? `<div class="field"><label for="packSel">荷姿</label><select id="packSel">${ps.map((x, i) => `<option value="${i}" ${i === S.packIdx ? 'selected' : ''}>${esc(x.n)}${x.f !== 1 ? '(×' + fmtN(x.f) + ')' : ''}</option>`).join('')}</select></div>` : ''}
-    <div class="field"><label for="qtyIn">数量${p && p.f !== 1 ? '(' + esc(p.n) + 'の数)' : (it.Unit ? '(' + esc(it.Unit) + ')' : '')}</label>
-      <input type="text" inputmode="decimal" id="qtyIn" class="qty" value="${esc(S.qty)}" placeholder="0" autocomplete="off" enterkeyhint="done"><div class="conv" id="conv">${conv}</div></div>
+    ${qtyField('数量' + (p && p.f !== 1 ? '(' + esc(p.n) + 'の数)' : (it.Unit ? '(' + esc(it.Unit) + ')' : '')), conv)}
     <div class="field"><label for="locIn">置き場(任意。本社倉庫内の棚の名前など。空欄でよい・次回も残ります)</label>
       <input type="text" id="locIn" list="locList" value="${esc(S.loc)}" autocomplete="off"><datalist id="locList">${locs.map(l => `<option value="${esc(l)}">`).join('')}</datalist></div>
     ${rc ? `<div class="field"><label for="rcReason">差が出た理由(わかれば・任意)</label><select id="rcReason"><option value="">(選ばない)</option>${reasonList().map(x => `<option ${S.rcReason[code] === x ? 'selected' : ''}>${esc(x)}</option>`).join('')}</select></div>` : ''}
@@ -11564,6 +11624,12 @@ function scrSetting() {
         起動のしかた: ${isStandalone() ? 'ホーム画面のアプリ' : 'ブラウザ'}・データの保護: ${LS.get('f_persist', null) === true ? 'あり(端末が自動で消しにくい)' : 'なし(しばらく使わないと消える場合があります。こまめに書き出してください)'}</p>
       <button class="btn danger block ${S.armed === 'resetMaster' ? 'armed' : ''}" data-act="resetMaster">${S.armed === 'resetMaster' ? 'もう一度押すと消します' : 'この端末の品目マスタを消す(読み込み直す時)'}</button>
     </div>
+    <h2>一括リセット(この端末を最初の状態に戻す)</h2>
+    <div class="panel stack">
+      <p class="muted small">テストの後や、端末を別の人に渡す時に使います。<b>全部の棚卸回の登録明細</b>(${log().length}件)・品目マスタ・棚卸セット(帳簿)・棚卸回・書き出しの記録・再修正データ・集計の保存を、この端末から消します。<b>担当者の名前・メール・カメラの設定は残します。</b>Teams やフォルダに書き出したCSVは消えません。</p>
+      ${unexported().length ? `<div class="note">書き出していない登録が <b>${unexported().length}件</b> あります。先に「書き出し」で保存してください。</div>` : ''}
+      <button class="btn danger block ${S.armed === 'resetAll' ? 'armed' : ''}" data-act="resetAll">${S.armed === 'resetAll' ? 'もう一度押すと全部消します' : '一括リセット(この端末のデータを全部消す)'}</button>
+    </div>
     <h2>管理者(PC)</h2>
     <button class="btn block" data-go="tools">管理者メニューを開く(棚卸セットを作る・集計)</button>
     <p class="muted small">数える人は使いません。</p>
@@ -11601,6 +11667,7 @@ function scrGuide() {
       <li>置き場は空欄でOK</li></ul>
       <ol><li>「<b>カメラで読む</b>」→ QRを枠に入れる</li><li>品名を確かめて、<b>数を入れて「登録」</b>(空の品物は 0)</li></ol>
       <table class="diff"><tr><td>パレット・バラがある品物</td><td>先に<b>荷姿</b>(数えた単位)を選んでから数を入れる。換算した数が下に出る</td></tr>
+      <tr><td>計算して数を出したい(段×列など)</td><td>数量の横の「<b>電卓</b>」→ 式を入れる →「この数を入れる」→「登録」</td></tr>
       <tr><td>カメラが真っ暗</td><td>2〜3秒待つ →「カメラ切替」→ だめなら「<b>写真で読む</b>」</td></tr>
       <tr><td>QRが読めない</td><td>入力欄に品目コードか<b>品名の一部</b>(ひらがなでも可)→ 候補を押す</td></tr>
       <tr><td>「マスタにない品物」と出た</td><td>コードを確かめて、合っていれば<b>品名などのメモと数</b>を入れて「マスタ外として記録」</td></tr>
@@ -11968,9 +12035,29 @@ const ACTIONS = {
   rcEnd: () => { S.rcMode = false; LS.set('f_rc_mode', false); toast('再修正モードを終えました(普段の登録に戻ります)'); render(); },
   rcClear: () => { if (S.armed !== 'rcClear') { S.armed = 'rcClear'; return render(); } const all = rcStore(); delete all[S.session]; LS.set('f_rc', all); S.rcMode = false; LS.set('f_rc_mode', false); S.armed = null; toast('再修正データを端末から消しました(登録した明細は残ります)'); go('scan'); },
   resetMaster: () => { if (S.armed !== 'resetMaster') { S.armed = 'resetMaster'; return render(); } LS.del('f_master'); LS.del('f_master_at'); S.armed = null; toast('品目マスタを消しました。マスタ →「棚卸セットを読み込む」で読み込み直してください', 4000); render(); },
+  // v3.12 電卓
+  calcToggle: () => {
+    if (calcIsOpen()) S.calc.open = false;
+    else { const s = String(S.qty || '').normalize('NFKC').replace(/[,\s]/g, '').replace(/×/g, '*').replace(/÷/g, '/').replace(/−/g, '-'); S.calc = { open: true, code: S.code, expr: /^[\d.+\-*/]*$/.test(s) ? s : '' }; }
+    document.activeElement?.blur?.(); render();   // 端末のキーボードを閉じてから電卓を出す
+    if (calcIsOpen()) setTimeout(() => $('#calcDisp')?.scrollIntoView({ block: 'nearest' }), 0);
+  },
+  calcApply: () => { const r = calcEval(S.calc.expr); if (r == null) return toast(S.calc.expr ? '式を確かめてください' : '数を入れてください'); if (r < 0) return toast('マイナスの数は入れられません');
+    S.qty = String(r); S.calc.open = false; render(); },
+  // v3.12 一括リセット: この端末のデータを全部消す(担当者の名前・メール・カメラの設定は残す)。書き出していない登録があれば、もう一度確認する
+  resetAll: () => {
+    if (S.armed !== 'resetAll') { S.armed = 'resetAll'; return render(); }
+    const u = unexported().length;
+    if (u && !confirm(`書き出していない登録が ${u}件 あります。消すと戻せません。それでも全部消しますか?`)) { S.armed = null; return render(); }
+    const KEEP = ['f_user', 'f_cam_dev', 'f_persist', 'f_agg_v3'];
+    try { for (const k of Object.keys(localStorage)) if (k.startsWith(LS_NS) && !KEEP.includes(k.slice(LS_NS.length))) localStorage.removeItem(k); } catch (e) {}
+    for (const k of Object.keys(mem)) if (!KEEP.includes(k)) delete mem[k];
+    S.armed = null; toast('この端末のデータを全部消しました。開き直します', 3000); setTimeout(() => location.reload(), 1200);
+  },
 };
 document.addEventListener('click', async ev => {
-  const el = ev.target.closest('[data-go],[data-act],[data-void],[data-mf],[data-mi],[data-af],[data-pick],[data-rcpick],[data-ao],[data-tpick],[data-guide]'); if (!el) return; const d = el.dataset;
+  const el = ev.target.closest('[data-go],[data-act],[data-void],[data-mf],[data-mi],[data-af],[data-pick],[data-rcpick],[data-ao],[data-tpick],[data-guide],[data-calc]'); if (!el) return; const d = el.dataset;
+  if (d.calc) return calcKey(d.calc);   // v3.12 電卓のキー(画面は描き直さない)
   if (d.guide) { S.guideRole = d.guide; return render(); }
   if (d.pick) return pickItem(d.pick);
   if (d.tpick) { S.code = d.tpick; S.codeQuery = ''; S.qty = ''; S.packIdx = 0; go('scan'); setTimeout(() => $('#qtyIn')?.focus(), 50); return; }
@@ -11985,7 +12072,8 @@ document.addEventListener('click', async ev => {
 });
 document.addEventListener('input', ev => {
   const id = ev.target.id, v = ev.target.value;
-  if (id === 'qtyIn') { S.qty = v; const it = lookup(S.code.trim()); const p = it && (packs(it)[S.packIdx] || packs(it)[0]); const c = $('#conv'); if (c) c.textContent = it && num(v) != null && p.f !== 1 ? `= ${fmtN(rnd(num(v) * p.f))} ${it.Unit || ''}` : ''; }
+  if (id === 'qtyIn') { S.qty = v; const it = lookup(S.code.trim()); const p = it && (packs(it)[S.packIdx] || packs(it)[0]); const c = $('#conv'), qv = qtyVal(v);
+    if (c) c.textContent = !it || qv == null ? '' : p.f !== 1 ? `= ${fmtN(rnd(qv * p.f))} ${it.Unit || ''}` : (num(v) !== qv ? `= ${fmtN(qv)} ${it.Unit || ''}` : ''); }   // v3.12 式を入れた時は計算結果も出す
   if (id === 'locIn') S.loc = v;
   if (id === 'unkName') S.unkName = v;
   if (id === 'prepSes') S.prepSes = v;
