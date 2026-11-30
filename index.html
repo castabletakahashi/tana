@@ -10276,7 +10276,10 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
            マスタCSVの読み込みは統合(端末の未共有の変更を残す)/ GEN向けCSVは Shift-JIS を選べる /
            ホーム画面以外で開いた時・書き出し忘れの警告 / 書き出したCSVから履歴を戻す
    ========================================================= */
-const APP_VERSION = 'file-3.12';
+const APP_VERSION = 'file-3.13';
+/* v3.13(2026-11-30): 差異リストの印刷を「差異あり/差異なし/全件」から選べるようにし、品目名の横に規格の列を足した。
+   帳簿(在庫リスト)は本社倉庫の分だけにする: GEN の在庫リストを「ロケ別表示=する」で出すと品目×ロケーションの行になるので、
+   本社倉庫の行だけを理論在庫数にする(直送・経費倉庫・井上倉庫などの在庫は印刷・照合に入れない)。ロケーションの列がない在庫リストは従来どおり全倉庫の合計 */
 /* v3.12(2026-11-06): 設定 →「一括リセット」(この端末のデータを全部消す。名前・メール・カメラの設定は残す)と、
    数量の横の「電卓」(足し算・引き算・掛け算・割り算。掛け算・割り算が先)。数量の欄に「12*4+5」のような式を直接入れても計算する */
 /* v3.2(2026-10-05)運用の決定: 再カウントは紙で行い、修正は管理者が「集約CSV」に直接行う。
@@ -10501,7 +10504,7 @@ const S = {
   exportInfo: LS.get('f_export', null),   // {at, n, name}
   bookUi: { text: '', show: false, err: '' },
   tools: { master: null, stock: null, shu: null, err: '' },   // v3.4 管理者メニューの結果
-  agg: { files: [], rows: [], mchg: [], bookText: '', book: null, result: null, filter: 'すべて', err: '', open: '', adjForm: false,
+  agg: { files: [], rows: [], mchg: [], bookText: '', book: null, result: null, filter: 'すべて', err: '', open: '', adjForm: false, pr: LS.get('f_agg_pr', 'diff'),   // v3.13 pr = 印刷の絞り込み
          opt: { date: '', loc: '0000000000000', incDiff: false, zeroUncounted: false, enc: 'sjis', ...LS.get('f_agg_opt', {}) } },
   rcMode: LS.get('f_rc_mode', false),   // 再修正モード(再カウント担当の端末)
   rcReason: {},                         // 再修正で選んだ理由 {品目コード: 理由}
@@ -10760,6 +10763,35 @@ function parseCountCsv(file) {
   if (ix.Title < 0 || ix.ItemCode < 0 || ix.Qty < 0) throw new Error(`${file.name}: カウントCSVの形式ではありません(Title・ItemCode・Qty の列が必要)`);
   return rows.slice(1).map(r => { const o = { ファイル名: file.name }; COUNT_COLS.forEach(c => o[c] = ix[c] >= 0 ? String(r[ix[c]] ?? '').trim() : ''); o.Qty = num(o.Qty) || 0; o.InputQty = num(o.InputQty); o.Factor = num(o.Factor); return o; }).filter(o => o.Title);
 }
+/* v3.13 倉庫(ロケーション): 棚卸で数えるのは本社倉庫だけなので、帳簿も本社倉庫の分だけにする。
+   GEN の在庫リストを「ロケ別表示=する」で出すと、品目×ロケーションの行になる → 本社倉庫の行だけを理論在庫数に足す。
+   本社倉庫 = ロケーション名「本社倉庫」、またはロケーションコードが 0 だけ(0000000000000。GEN取込CSVのロケーションと同じ)。
+   ロケーション名が空欄の行は GEN の「(なし)」で、本社倉庫とは別(2026-11-30 実ファイルで確認: 空欄+400/直送−400 のような直送の打ち消しが多い)。
+   実ファイルの見出し(2026-11-30): 品目名 / ロケーション名 / 規格 * / 品目コード / 受払 / 理論在庫数 / …。合計行はない。
+   このアプリが書き出す在庫リスト_管理者用 は「倉庫」の列(本社倉庫/全倉庫の合計)と「他の倉庫の在庫」の列を持つ */
+const HONSHA = '本社倉庫';
+function locCols(h) {
+  return { li: h.findIndex(x => /^ロケ(ーション)?名?$|^ロケーション名/.test(x)), lci: h.findIndex(x => /^ロケ(ーション)?コード/.test(x)),
+    own: h.indexOf('倉庫'), oth: h.indexOf('他の倉庫の在庫'), othPos: h.indexOf('他の倉庫のプラス在庫') };
+}
+const hasLoc = c => c.li >= 0 || c.lci >= 0;
+function isHonsha(name, code) {
+  const n = String(name ?? '').normalize('NFKC').replace(/\s/g, ''), c = String(code ?? '').trim();
+  if (n) return n === HONSHA;
+  if (c) return /^0+$/.test(c);
+  return false;   // 名前もコードも空欄 = GEN の「(なし)」
+}
+/* 1行ずつ足す。b.qty = 本社倉庫、b.all = 全倉庫、b.oth = {ロケーション名: 数}、b.othPos = ほかの倉庫のプラスの在庫の合計 */
+function addStock(m, o, qty, honsha, locName) {
+  let b = m.get(o.code);
+  if (!b) { b = { ...o, qty: 0, all: 0, oth: {}, othPos: 0 }; m.set(o.code, b); }
+  if (!b.name && o.name) Object.assign(b, { name: o.name, spec: o.spec, unit: o.unit });
+  b.all = rnd(b.all + qty);
+  if (honsha) b.qty = rnd(b.qty + qty);
+  else if (qty) { const k = locName || 'ロケーションなし'; b.oth[k] = rnd((b.oth[k] || 0) + qty); if (qty > 0) b.othPos = rnd(b.othPos + qty); }
+}
+const othText = b => typeof b.oth === 'string' ? b.oth : Object.entries(b.oth || {}).map(([k, v]) => `${k} ${fmtN(v)}`).join('・');
+function finishStock(m, byLoc) { for (const b of m.values()) b.oth = othText(b); m.byLoc = !!byLoc; return m; }
 function parseBook(text) {   // v3.4: 行の配列(.xlsx を読んだもの)も受け付ける
   const all = Array.isArray(text) ? text : parseDelimited(text), m = new Map();
   // v3.2: 見出しの行(「品目コード」と「理論在庫…」がある行)があれば、列の名前で読む
@@ -10770,9 +10802,20 @@ function parseBook(text) {   // v3.4: 行の配列(.xlsx を読んだもの)も�
     const h = all[hi].map(x => String(x).trim()), col = re => h.findIndex(x => re.test(x));
     const ci = h.indexOf('品目コード'), ni = col(/^品目名/), si = col(/^規格/), ui = col(/^管理単位/), bi = col(/^理論在庫/), fi = h.indexOf('在庫あり');
     const g = (r, i) => i >= 0 ? String(r[i] ?? '').trim() : '';
-    for (const r of all.slice(hi + 1)) { const code = g(r, ci); if (code) m.set(code, { code, name: g(r, ni), spec: g(r, si), unit: g(r, ui), qty: bi >= 0 ? (num(r[bi]) || 0) : (toBool(g(r, fi)) ? 1 : 0) }); }
-    if (bi < 0) m.flagOnly = true;
-    return m;
+    if (bi < 0) {
+      for (const r of all.slice(hi + 1)) { const code = g(r, ci); if (code) m.set(code, { code, name: g(r, ni), spec: g(r, si), unit: g(r, ui), qty: toBool(g(r, fi)) ? 1 : 0 }); }
+      m.flagOnly = true; return m;
+    }
+    // v3.13: GEN のロケ別表示(ロケーションの列)なら本社倉庫の行だけ。このアプリの在庫リスト_管理者用 は「倉庫」の列で本社倉庫だけか分かる
+    const lc = locCols(h), loc = hasLoc(lc); let own = false;
+    for (const r of all.slice(hi + 1)) {
+      const code = g(r, ci); if (!code) continue;
+      const o = { code, name: g(r, ni), spec: g(r, si), unit: g(r, ui) }, q = num(String(r[bi] ?? '').replace(/,/g, '')) || 0;
+      if (loc) { addStock(m, o, q, isHonsha(g(r, lc.li), g(r, lc.lci)), g(r, lc.li) || g(r, lc.lci)); continue; }
+      addStock(m, o, q, true, '');
+      if (lc.own >= 0 && g(r, lc.own) === HONSHA) { own = true; Object.assign(m.get(code), { oth: g(r, lc.oth), othPos: num(g(r, lc.othPos)) || 0 }); }
+    }
+    return finishStock(m, loc || own);
   }
   const [ci, ni, si, ui, bi] = String(cfgVal('ImportColumns', '1,2,3,6,4')).split(',').map(x => parseInt(x, 10) - 1);
   for (const r of all) {
@@ -10867,12 +10910,12 @@ function runAgg() {
     // v3.9.1: 品目マスタにあるが棚卸対象外の品目(頭文字が対象外・GEN で非表示)を「マスタ外」などで記録した時は「対象外」。GEN取込には入れない
     const st = (it && !isTarget(it)) ? '対象外' : pending ? '再修正中' : !b ? '帳簿なし' : (!list.length && !a) ? '未カウント'
       : fixed ? (diff === 0 ? '修正済' : '修正済・差異あり') : (diff === 0 ? '差異なし' : '差異あり');
-    out.push({ code, name: b?.name || it?.ItemName || list[0]?.ItemName || '', unit: b?.unit || it?.Unit || '', book: bookQty, qty, raw: devQty, first: sum(first), diff, st, inBook: !!b,
+    out.push({ code, name: b?.name || it?.ItemName || list[0]?.ItemName || '', spec: b?.spec || it?.Spec || '', oth: b ? othText(b) : '', othPos: b?.othPos || 0, unit: b?.unit || it?.Unit || '', book: bookQty, qty, raw: devQty, first: sum(first), diff, st, inBook: !!b,
       n: latest.length, v: voids.get(code) || 0, who: uniq(list, r => r.Counter), loc: uniq(latest, r => r.Location), loc1: uniq(first, r => r.Location),
       round: maxR, method, reason, fixedBy, fixedAt, warn, late: lateN, req: rq ? rq.round : 0 });
   }
   out.sort((x, y) => Math.abs(y.diff) - Math.abs(x.diff) || x.code.localeCompare(y.code));
-  A.result = { rows: out, n: rows.length, at: nowIso(), late };
+  A.result = { rows: out, n: rows.length, at: nowIso(), late, byLoc: !!book.byLoc };
 }
 const reRunAgg = () => { if (S.agg.result) runAgg(); };
 /* 差異修正記録CSV から、PCで直した内容を戻す(このPCのデータが消えた時・別のPCで続ける時)。このPCにすでにある修正は上書きしない */
@@ -10945,13 +10988,15 @@ function pickItem(code) {
 const bookStore = () => LS.get('f_book', {});
 function savedBook(session = S.session) {
   const b = bookStore()[session]; if (!b || !b.items) return null;
-  const map = new Map(); for (const [code, name, spec, unit, qty] of b.items) map.set(code, { code, name, spec, unit, qty });
+  const map = new Map(); for (const [code, name, spec, unit, qty, oth, othPos] of b.items) map.set(code, { code, name, spec, unit, qty, oth: oth || '', othPos: othPos || 0 });
   if (b.flagOnly) map.flagOnly = true;
-  return { map, at: b.at, name: b.name, n: b.items.length, flagOnly: !!b.flagOnly };
+  map.byLoc = !!b.byLoc;
+  return { map, at: b.at, name: b.name, n: b.items.length, flagOnly: !!b.flagOnly, byLoc: !!b.byLoc };
 }
 function saveBook(map, name) {
   const all = bookStore();
-  all[S.session] = { at: nowIso(), name: name || '貼り付け', flagOnly: !!map.flagOnly, items: [...map.values()].map(b => [b.code, b.name, b.spec, b.unit, b.qty]) };
+  // v3.13: byLoc = 本社倉庫の分だけの帳簿(ロケ別表示の在庫リストから作った)。6つ目 = ほかの倉庫の在庫(参考)、7つ目 = ほかの倉庫のプラスの在庫の合計
+  all[S.session] = { at: nowIso(), name: name || '貼り付け', flagOnly: !!map.flagOnly, byLoc: !!map.byLoc, items: [...map.values()].map(b => [b.code, b.name, b.spec, b.unit, b.qty, othText(b), b.othPos || 0]) };
   LS.set('f_book', all);
 }
 function clearBook() { const all = bookStore(); delete all[S.session]; LS.set('f_book', all); }
@@ -10983,9 +11028,13 @@ function genStockList(rows) {
   const h = rows[hi].map(x => String(x).trim()), ci = h.indexOf('品目コード'), qi = h.indexOf('理論在庫数');
   if (qi < 0) throw new Error('「理論在庫数」の列が見つかりません。GEN の在庫リストのエクセル出力か確認してください(品目マスタは、品目マスタのボタンで選びます)');
   const ni = h.indexOf('品目名'), ui = h.indexOf('管理単位'), si = ['規格 *', '規格', '仕様'].map(c => h.indexOf(c)).find(i => i >= 0) ?? -1;
-  const g = (r, i) => i >= 0 ? String(r[i] ?? '').trim() : '', list = [];
-  for (const r of rows.slice(hi + 1)) { const code = g(r, ci); if (code) list.push({ code, name: g(r, ni), spec: g(r, si), unit: g(r, ui), qty: num(g(r, qi).replace(/,/g, '')) || 0 }); }
+  const g = (r, i) => i >= 0 ? String(r[i] ?? '').trim() : '', m = new Map();
+  // v3.13: ロケーションの列があれば(GEN の「ロケ別表示=する」)、本社倉庫の行だけを理論在庫数にする。ほかの倉庫の数は oth に残す
+  const lc = locCols(h), loc = hasLoc(lc);
+  for (const r of rows.slice(hi + 1)) { const code = g(r, ci); if (code) addStock(m, { code, name: g(r, ni), spec: g(r, si), unit: g(r, ui) }, num(g(r, qi).replace(/,/g, '')) || 0, !loc || isHonsha(g(r, lc.li), g(r, lc.lci)), g(r, lc.li) || g(r, lc.lci)); }
+  const list = [...finishStock(m, loc).values()];
   if (!list.length) throw new Error('在庫リストから品目が1件も読めませんでした');
+  list.byLoc = loc;
   return list;
 }
 /* ③ Excel で直した集約CSVを、GEN の棚卸登録に取り込める形に整える(旧「集約CSVをGEN用に整える.bat」と同じ確かめ方)。
@@ -11071,7 +11120,8 @@ async function prepSet(files, ses) {
   for (const f of files) {
     const rows = await readTableFile(f), hi = findHeader(rows, '品目コード');
     if (hi < 0) throw new Error(`${f.name}: 見出しの行(「品目コード」)が見つかりません。GEN のエクセル出力か確認してください`);
-    if (rows[hi].some(x => String(x).trim() === '理論在庫数')) { K = genStockList(rows); names.stock = f.name; } else { M = genMasterRecs(rows); names.master = f.name; }
+    // v3.13: 在庫リストが2つ選ばれた時(在庫.xlsx と 在庫_ロケ別.xlsx)は、ロケーションの列がある方(本社倉庫だけにできる方)を使う
+    if (rows[hi].some(x => String(x).trim() === '理論在庫数')) { const k = genStockList(rows); if (!K || (k.byLoc && !K.byLoc)) { K = k; names.stock = f.name; } } else { M = genMasterRecs(rows); names.master = f.name; }
   }
   if (!M || !K) throw new Error(`${!M ? '品目マスタ' : '在庫リスト'}のファイルがありません。GEN の「品目マスタ」と「在庫リスト」のエクセル出力を、2つまとめて選んでください(Ctrl を押しながらクリック)`);
   if (S.session !== ses) { S.session = ses; LS.set('f_session', ses); S.agg.book = null; resetAggMem(); }
@@ -11081,10 +11131,10 @@ async function prepSet(files, ses) {
   }
   S.imp.recsFile = M; S.imp.all = !!M.full; const p = previewImport(); S.imp.recsFile = null; S.imp.all = false;
   const sum = applyImport(p);
-  const map = new Map(K.map(b => [b.code, b])); saveBook(map, names.stock); S.agg.book = map; S.agg.result = null;
+  const map = new Map(K.map(b => [b.code, b])); map.byLoc = !!K.byLoc; saveBook(map, names.stock); S.agg.book = map; S.agg.result = null;
   const set = buildSetCsv(); await shareFilesOrDownload([set]);
   const tgt = Object.values(master()).filter(isTarget);
-  return { set: set.name, sum, p, names, nStock: K.length, nStockNz: K.filter(b => b.qty !== 0).length, nTarget: tgt.length, nTodo: tgt.filter(it => map.get(it.Title)?.qty).length, ng: bookNotCountable(map).length };
+  return { set: set.name, sum, p, names, byLoc: !!K.byLoc, nOth: K.filter(b => b.oth).length, nStock: K.length, nStockNz: K.filter(b => b.qty !== 0).length, nTarget: tgt.length, nTodo: tgt.filter(it => map.get(it.Title)?.qty).length, ng: bookNotCountable(map).length };
 }
 /* ---------- 数え直し(v3.6): 紙に書いた数をアプリに入れる ----------
    対象 = 集計で「差異あり・未カウント・帳簿なし」になった品目と、数え直しの数を入れた品目。紙(差異リスト)と同じ品目コード順 */
@@ -11092,14 +11142,31 @@ const DIFF_ST = ['差異あり', '未カウント', '帳簿なし', '対象外',
 const diffRows = () => { const R = S.agg.result; return R ? R.rows.filter(r => DIFF_ST.includes(r.st)).sort((a, b) => a.code.localeCompare(b.code)) : []; };
 const firstQty = r => r.raw != null ? r.raw : r.qty;   // 数え直す前(担当者の登録の合計)の数。v3.9.2: 遅れて届いたCSVで集計し直しても最新になるよう、集計の結果から取る
 const stLabel = st => st === '修正済' ? '数え直し済' : st === '修正済・差異あり' ? '数え直し済(差あり)' : st;
+/* v3.13 印刷の絞り込み: 差異あり(従来の差異リスト)/ 差異なし / 全件。本社倉庫の品目だけを印刷する */
+const PRINT_SCOPES = [['diff', '差異あり'], ['same', '差異なし'], ['all', '全件(差異あり+差異なし)']];
+const printScope = () => PRINT_SCOPES.some(([k]) => k === S.agg.pr) ? S.agg.pr : 'diff';
+/* 本社倉庫の品目か: 本社倉庫の帳簿が0以下で、だれも数えておらず(0の登録だけ)、ほかの倉庫(直送・(なし)など)にプラスの在庫がある品目は
+   「本社倉庫の品目ではない」(例: 本社 −18・直送 +20 の直送品。本社のマイナスは直送品を本社から出荷した記録のずれ) */
+const otherWhOnly = r => r.inBook && r.book <= 0 && !r.raw && !adjOf()[r.code] && r.othPos > 0;
+function printRows(scope = printScope()) {
+  const R = S.agg.result; if (!R) return [];
+  const rows = scope === 'diff' ? diffRows() : R.rows.filter(r => scope === 'all' || r.st === '差異なし').sort((a, b) => a.code.localeCompare(b.code));
+  return rows.filter(r => !otherWhOnly(r));
+}
 function printDiff() {
-  const rows = diffRows(); if (!rows.length) return toast('差異のある品目はありません');
-  const tr = rows.map((r, i) => `<tr><td>${i + 1}</td><td>${esc(r.code)}</td><td>${esc(r.name)}</td><td>${esc(r.unit)}</td><td>${esc(stLabel(r.st))}</td><td class="n">${fmtN(r.book)}</td><td class="n">${fmtN(firstQty(r))}</td><td class="n">${fmtN(rnd(firstQty(r) - r.book))}</td><td>${esc(r.loc)}</td><td class="w"></td><td class="w2"></td></tr>`).join('');
-  const html = `<!doctype html><html lang="ja"><head><meta charset="utf-8"><title>差異リスト ${esc(S.session)}</title><style>body{font-family:"BIZ UDPGothic","Yu Gothic UI",sans-serif;margin:0}h1{font-size:16pt;margin:0 0 4px}p{margin:0 0 8px;font-size:10pt}table{border-collapse:collapse;width:100%;font-size:10.5pt}th,td{border:1px solid #555;padding:6px}th{background:#eee}td.n{text-align:right}td.w{width:26mm}td.w2{width:34mm}tr{page-break-inside:avoid}@page{size:A4 landscape;margin:9mm}</style></head><body>
-    <h1>差異リスト(数え直し用) 棚卸回 ${esc(S.session)}</h1><p>印刷 ${fmtT(nowIso())}・${rows.length}品目・品目コード順。倉庫で数え直して「数え直した数」に書き、アプリの集計画面「4 数え直した数を入れる」に入れます(同じ順番で並んでいます)。数え直して同じだった品目も、数を書いて入れます。</p>
-    <table><tr><th>No</th><th>品目コード</th><th>品目名</th><th>単位</th><th>状態</th><th>帳簿</th><th>集計</th><th>差</th><th>置き場</th><th>数え直した数</th><th>メモ</th></tr>${tr}</table></body></html>`;
+  const scope = printScope(), label = PRINT_SCOPES.find(([k]) => k === scope)[1], byLoc = !!S.agg.result?.byLoc;
+  const rows = printRows(scope); if (!rows.length) return toast(`印刷する品目がありません(${label})`);
+  const title = scope === 'diff' ? '差異リスト(数え直し用)' : scope === 'same' ? '差異なしリスト' : '棚卸リスト(全件)';
+  const whNote = byLoc ? '倉庫: 本社倉庫の品目だけ(帳簿は本社倉庫の理論在庫数。直送・経費倉庫などほかの倉庫の在庫は入れていません)。'
+    : '<b>倉庫: 在庫リストに倉庫(ロケーション)の区別がないため、帳簿は全倉庫の合計です。</b>';
+  const how = scope === 'diff' ? '倉庫で数え直して「数え直した数」に書き、アプリの集計画面「4 数え直した数を入れる」に入れます(同じ順番で並んでいます)。数え直して同じだった品目も、数を書いて入れます。'
+    : '差異なしの品目を数え直して数が違った時は、アプリの集計画面「4」の「差異リストにない品目を直す」で品目を探して入れます。';
+  const tr = rows.map((r, i) => `<tr><td>${i + 1}</td><td>${esc(r.code)}</td><td>${esc(r.name)}</td><td>${esc(r.spec)}</td><td>${esc(r.unit)}</td><td>${esc(stLabel(r.st))}</td><td class="n">${fmtN(r.book)}</td><td class="n">${fmtN(firstQty(r))}</td><td class="n">${fmtN(rnd(firstQty(r) - r.book))}</td><td>${esc(r.loc)}</td><td class="w"></td><td class="w2"></td></tr>`).join('');
+  const html = `<!doctype html><html lang="ja"><head><meta charset="utf-8"><title>${title} ${esc(S.session)}</title><style>body{font-family:"BIZ UDPGothic","Yu Gothic UI",sans-serif;margin:0}h1{font-size:16pt;margin:0 0 4px}p{margin:0 0 8px;font-size:10pt}table{border-collapse:collapse;width:100%;font-size:10pt}th,td{border:1px solid #555;padding:5px}th{background:#eee;white-space:nowrap}td.n{text-align:right}td.w{width:24mm}td.w2{width:30mm}tr{page-break-inside:avoid}thead{display:table-header-group}@page{size:A4 landscape;margin:9mm}</style></head><body>
+    <h1>${title} 棚卸回 ${esc(S.session)}</h1><p>印刷 ${fmtT(nowIso())}・<b>${esc(label)}</b>・${rows.length}品目・品目コード順。${whNote}${how}</p>
+    <table><thead><tr><th>No</th><th>品目コード</th><th>品目名</th><th>規格</th><th>単位</th><th>状態</th><th>帳簿</th><th>集計</th><th>差</th><th>置き場</th><th>数え直した数</th><th>メモ</th></tr></thead><tbody>${tr}</tbody></table></body></html>`;
   const w = window.open('', '_blank');
-  if (!w) { blobDownload(`差異リスト_${fileSafe(S.session)}.csv`, csv(['No', '品目コード', '品目名', '単位', '状態', '帳簿', '集計', '差', '置き場', '数え直した数', 'メモ'], rows.map((r, i) => [i + 1, r.code, r.name, r.unit, stLabel(r.st), r.book, firstQty(r), rnd(firstQty(r) - r.book), r.loc, '', '']))); return toast('印刷の画面を開けなかったので、CSV でダウンロードしました(Excel で開いて印刷)', 5000); }
+  if (!w) { blobDownload(`${title.replace(/[()]/g, '_').replace(/_$/, '')}_${fileSafe(S.session)}.csv`, csv(['No', '品目コード', '品目名', '規格', '単位', '状態', '帳簿', '集計', '差', '置き場', '数え直した数', 'メモ'], rows.map((r, i) => [i + 1, r.code, r.name, r.spec, r.unit, stLabel(r.st), r.book, firstQty(r), rnd(firstQty(r) - r.book), r.loc, '', '']))); return toast('印刷の画面を開けなかったので、CSV でダウンロードしました(Excel で開いて印刷)', 5000); }
   w.document.write(html); w.document.close(); setTimeout(() => { try { w.focus(); w.print(); } catch (e) {} }, 300);
 }
 /* 数え直した数を保存する(空欄 = 数え直しなし = 集計の数のまま) */
@@ -11446,7 +11513,8 @@ function scrAgg() {
 
     ${step(2, '集計する')}
     <div class="panel">
-      ${sb && !sb.flagOnly ? `<p class="small" style="margin-top:0">在庫リスト: ${sb.n}品目(${esc(sb.name)})— 棚卸セットを作った時に入りました</p>`
+      ${sb && !sb.flagOnly ? `<p class="small" style="margin-top:0">在庫リスト: ${sb.n}品目(${esc(sb.name)})— 棚卸セットを作った時に入りました。倉庫: <b>${sb.byLoc ? '本社倉庫の分だけ' : '全倉庫の合計'}</b></p>
+        <button class="btn sm" data-act="aggBookFile">在庫リストを選び直す(GEN のエクセル出力 または 在庫リスト_管理者用)</button>`
         : `<div class="err" style="margin-top:0">このPCに在庫リスト(理論在庫数つき)が入っていません。管理者メニューで棚卸セットを作ったPCで集計するか、下で読み込んでください。</div><button class="btn" data-act="aggBookFile">在庫リスト(GEN のエクセル出力 または 在庫リスト_管理者用)を選ぶ</button>`}
       <div class="field"><label for="agDate">棚卸日</label><input type="date" id="agDate" value="${esc(o.date)}"></div>
       <button class="btn primary big block" data-act="aggRun" style="margin-top:10px" ${A.rows.length ? '' : 'disabled'}>集計する</button>
@@ -11457,8 +11525,11 @@ function scrAgg() {
     ${step(3, '差異を確認して、差異リストを印刷する')}
     <div class="chips" role="group">${F.map(k => `<button class="chip" data-af="${k}" aria-pressed="${A.filter === k}">${stLabel(k)}<span class="k">${cnt(k)}</span></button>`).join('')}</div>
     <p class="muted small">集計 ${R.rows.length}品目・明細 ${R.n}件(${fmtT(R.at)})。<b>差異あり</b>=在庫リストと違う、<b>未カウント</b>=在庫があるのにだれも登録していない、<b>帳簿なし</b>=在庫リストにないコード。</p>
-    <button class="btn primary block" data-act="aggPrint" ${D.length ? '' : 'disabled'}>差異リストを印刷する(${D.length}品目)</button>
-    <p class="muted small">紙を持って倉庫で数え直し、「数え直した数」に書きます。差異がなければ 3・4 は飛ばして 5 へ。</p>
+    ${R.byLoc ? '<p class="small" style="margin:0 0 6px">帳簿は<b>本社倉庫の分だけ</b>です(直送・経費倉庫などほかの倉庫の在庫は照合・印刷に入れません)。</p>'
+      : '<div class="err" style="margin:0 0 6px">在庫リストに倉庫(ロケーション)の区別がないため、帳簿は<b>全倉庫の合計</b>(直送・経費倉庫なども含む)です。本社倉庫だけにするには、「棚卸用」の <b>在庫_ロケ別.xlsx</b>(または GEN の在庫リストを表示条件「ロケ別表示=する」でエクセル出力したもの)を、2 の「在庫リストを選び直す」で読み込んでから「集計する」を押してください。</div>'}
+    <div class="field" style="margin-top:0"><label for="agPr">印刷する品目</label><select id="agPr">${PRINT_SCOPES.map(([k, l]) => `<option value="${k}" ${printScope() === k ? 'selected' : ''}>${esc(l)}(${printRows(k).length}品目)</option>`).join('')}</select></div>
+    <button class="btn primary block" data-act="aggPrint" ${printRows().length ? '' : 'disabled'}>${printScope() === 'diff' ? '差異リスト' : printScope() === 'same' ? '差異なしリスト' : '全件のリスト'}を印刷する(${printRows().length}品目)</button>
+    <p class="muted small">紙を持って倉庫で数え直し、「数え直した数」に書きます。印刷するのは本社倉庫の品目だけです。差異がなければ 3・4 は飛ばして 5 へ。</p>
     ${A.filter !== 'すべて' || shown.length <= 60 ? `<div class="list">${shown.slice(0, 300).map(r => `<div class="item" style="cursor:default"><div class="main">
       <div><span class="c">${esc(r.code)}</span> <span class="pill ${({ '差異なし': 'ok', '修正済': 'ok', '差異あり': 'bad', '修正済・差異あり': 'warn', '帳簿なし': 'bad', '未カウント': 'warn' })[r.st] || ''}">${esc(stLabel(r.st))}</span></div>
       <div class="small">${esc(r.name)}</div><div class="muted small">帳簿 ${fmtN(r.book)}・集計 ${fmtN(firstQty(r))}${adj[r.code] ? `・数え直し ${fmtN(r.qty)}` : ''}${r.unit ? ' ' + esc(r.unit) : ''}・${r.n}件${r.who ? '・' + esc(r.who) : ''}${r.loc ? '・' + esc(r.loc) : ''}</div>
@@ -11552,12 +11623,13 @@ function scrTools() {
 
     ${step(1, '棚卸セットを作って配る', '棚卸の前')}
     <div class="panel">
-      <p class="small" style="margin-top:0">共有フォルダ「<b>棚卸用</b>」の <b>品目マスタ.xlsx</b> と <b>在庫.xlsx</b> を使います(平日 12:15 に GEN から自動で更新。<b>今日の 12:15 以降の日付</b>か確かめる)。古い日は、GEN で品目マスタ(絞り込みなし)と在庫リストを「エクセル出力」して代わりに使えます。</p>
+      <p class="small" style="margin-top:0">共有フォルダ「<b>棚卸用</b>」の <b>品目マスタ.xlsx</b> と <b>在庫_ロケ別.xlsx</b> を使います(平日 12:15 に GEN から自動で更新。<b>今日の 12:15 以降の日付</b>か確かめる)。在庫_ロケ別.xlsx は倉庫別の在庫で、<b>本社倉庫の分だけ</b>を帳簿にします。古い日は、GEN で品目マスタ(絞り込みなし)と在庫リスト(表示条件「ロケ別表示=する」)を「エクセル出力」して代わりに使えます。</p>
       <div class="field" style="margin-top:0"><label for="prepSes">① 棚卸回(年-月)</label><input type="month" id="prepSes" value="${esc(ses)}"></div>
       <button class="btn primary big block" data-act="toolPrep" style="margin-top:8px">② GEN の2つのファイルを選ぶ(まとめて選ぶ)</button>
-      <p class="muted small"><b>品目マスタ.xlsx</b> と <b>在庫.xlsx</b> を、<b>Ctrl を押しながら2つクリック</b>して「開く」。どちらがどちらかは自動で見分けます(品目マスタ_API_….csv・在庫リスト.xlsx でも可)。</p>
+      <p class="muted small"><b>品目マスタ.xlsx</b> と <b>在庫_ロケ別.xlsx</b> を、<b>Ctrl を押しながら2つクリック</b>して「開く」(在庫.xlsx も一緒に選んだ時は、在庫_ロケ別.xlsx の方を使います)。どちらがどちらかは自動で見分けます(品目マスタ_API_….csv・在庫リスト.xlsx でも可)。</p>
       ${P ? `<div class="note"><b>できました: ${esc(P.set)}</b><br>
-        品目マスタ: ${esc(P.sum)}<br>在庫リスト: ${P.nStock}品目(在庫が0以外 ${P.nStockNz})/ 棚卸対象 ${P.nTarget}品目・そのうち在庫がある ${P.nTodo}品目
+        品目マスタ: ${esc(P.sum)}<br>在庫リスト: ${P.nStock}品目(${P.byLoc ? '本社倉庫の' : ''}在庫が0以外 ${P.nStockNz})/ 棚卸対象 ${P.nTarget}品目・そのうち在庫がある ${P.nTodo}品目
+        ${P.byLoc ? `<br>倉庫: <b>本社倉庫の分だけ</b>を帳簿にしました(ほかの倉庫にも在庫がある品目 ${P.nOth}件は、その分を除いています)` : `<br><span style="color:var(--bad)">倉庫: 在庫リストにロケーションの列がないため、<b>全倉庫の合計</b>(直送・経費倉庫なども含む)で比べます。本社倉庫だけにするには、「棚卸用」の <b>在庫_ロケ別.xlsx</b>(または GEN の在庫リストを表示条件「ロケ別表示=する」でエクセル出力したもの)を選び直してください</span>`}
         ${P.ng ? `<br><span style="color:var(--bad)">在庫があるのに品目マスタにない・非表示の品目が ${P.ng}件あります(その他 → 在庫リストの画面で確認)</span>` : ''}</div>
         ${P.p.chg.length || P.p.add.length || P.p.gone.length ? `<details><summary class="small">品目マスタの変更の内容を見る(新規 ${P.p.add.length}・変更 ${P.p.chg.length}・非表示 ${P.p.gone.length})</summary>
           <table class="diff">${P.p.add.slice(0, 200).map(r => `<tr><td>${esc(r.code)}</td><td>新規: ${esc(r.name)}</td></tr>`).join('')}${P.p.chg.slice(0, 200).map(({ r, o }) => `<tr><td>${esc(r.code)}</td><td>${['name:ItemName', 'spec:Spec', 'unit:Unit'].map(k => { const [a, b] = k.split(':'); return o[b] !== r[a] ? `<span class="old-v">${esc(o[b] || '(空)')}</span> → ${esc(r[a] || '(空)')}` : ''; }).filter(Boolean).join('<br>') || 'GENにある印に戻した'}</td></tr>`).join('')}${P.p.gone.slice(0, 200).map(o => `<tr><td>${esc(o.Title)}</td><td>GEN で非表示 → 棚卸対象外: ${esc(o.ItemName)}</td></tr>`).join('')}</table></details>` : ''}` : ''}
@@ -11644,7 +11716,7 @@ function scrGuide() {
   const sec = (title, body, open) => `<details class="panel gsec" ${open ? 'open' : ''}><summary><b>${title}</b></summary><div class="gbody">${body}</div></details>`;
   const go = (scr, label) => `<button class="btn sm" data-go="${scr}">${label} →</button>`;
   const all = flow([
-    ['a', '棚卸セットを作って、サイボウズで配る', '共有フォルダ「棚卸用」の 品目マスタ.xlsx・在庫.xlsx から(管理者メニュー「1」)'],
+    ['a', '棚卸セットを作って、サイボウズで配る', '共有フォルダ「棚卸用」の 品目マスタ.xlsx・在庫_ロケ別.xlsx から(管理者メニュー「1」)'],
     ['c', '棚卸セットを読み込む', 'マスタ →「棚卸セットを読み込む」(棚卸のたびに1回)'],
     ['c', 'QRを読んで数える', '見つけるたびに1回ずつ登録'],
     ['c', 'CSVを書き出して、Teams の「棚卸」に送る', 'ここで数える人の作業は終わり'],
@@ -11682,7 +11754,7 @@ function scrGuide() {
   ].join('');
   const admin = [
     sec('1. 棚卸の前: 棚卸セットを作って配る', `<ol>
-      <li>共有フォルダ「<b>棚卸用</b>」の <b>品目マスタ.xlsx</b> と <b>在庫.xlsx</b> の日付を確かめる(平日 12:15 に GEN から自動で更新。<b>棚卸セットを作る日の 12:15 以降</b>ならOK)</li>
+      <li>共有フォルダ「<b>棚卸用</b>」の <b>品目マスタ.xlsx</b> と <b>在庫_ロケ別.xlsx</b>(倉庫別の在庫。本社倉庫の分だけを使う)の日付を確かめる(平日 12:15 に GEN から自動で更新。<b>棚卸セットを作る日の 12:15 以降</b>ならOK)</li>
       <li>管理者メニュー「1」→ <b>棚卸回</b>(年-月)を選ぶ →「GEN の2つのファイルを選ぶ」→ 2つを <b>Ctrl を押しながら</b>選んで「開く」</li>
       <li>「できました: 棚卸セット_…」と出たら、その <b>1ファイルだけ</b>をサイボウズで配る(Excel で開いて保存しない)</li></ol>
       <p class="muted small">「棚卸用」が古い日は、GEN で品目マスタ(絞り込みなし)と在庫リストを「エクセル出力」して代わりに使えます。荷姿・コードのないパレットは、管理者メニュー → その他 →「品目マスタを編集する」で登録しておくと棚卸セットに入ります。</p>${go('tools', '管理者メニューを開く')}`, true),
@@ -11896,7 +11968,7 @@ const ACTIONS = {
     unbusy(); render(); },
   exportSet: async () => { if (!masterCount()) return toast('品目マスタが入っていません'); const s = buildSetCsv(); await shareFilesOrDownload([s]); toast(`${s.name}(${s.n}品目)をダウンロードしました`, 4000); },
   exportAdminBook: () => { const sb = savedBook(); if (!sb || sb.flagOnly) return toast('このPCに理論在庫数つきの在庫リストがありません');
-    blobDownload(`在庫リスト_管理者用_${fileSafe(S.session)}_${stamp()}.csv`, csv(['品目コード', '品目名', '規格', '管理単位', '理論在庫数'], [...sb.map.values()].map(b => [b.code, b.name, b.spec, b.unit, b.qty]))); },
+    blobDownload(`在庫リスト_管理者用_${fileSafe(S.session)}_${stamp()}.csv`, csv(['品目コード', '品目名', '規格', '管理単位', '理論在庫数', '倉庫', '他の倉庫の在庫', '他の倉庫のプラス在庫'], [...sb.map.values()].map(b => [b.code, b.name, b.spec, b.unit, b.qty, sb.byLoc ? HONSHA : '全倉庫の合計', othText(b), b.othPos || 0]))); },
   masterAdmin: () => { S.master.admin = true; S.master.filter = 'すべて'; go('master'); },
   masterAdminEnd: () => { S.master.admin = false; S.master.filter = '棚卸対象'; go('tools'); },
   aggPrint: () => printDiff(),
@@ -11931,8 +12003,8 @@ const ACTIONS = {
     try {
       const list = genStockList(await readTableFile(f)), withStock = list.filter(b => b.qty !== 0), st = stamp(), H = ['品目コード', '品目名', '規格', '管理単位'];
       await shareFilesOrDownload([{ name: `在庫リスト_配布用_${st}.csv`, text: csv([...H, '在庫あり'], withStock.map(b => [b.code, b.name, b.spec, b.unit, 1])) },
-        { name: `在庫リスト_管理者用_${st}.csv`, text: csv([...H, '理論在庫数'], list.map(b => [b.code, b.name, b.spec, b.unit, b.qty])) }]);
-      const map = new Map(list.map(b => [b.code, b])); saveBook(map, `在庫リスト_管理者用_${st}.csv`); S.agg.book = map; S.agg.result = null;
+        { name: `在庫リスト_管理者用_${st}.csv`, text: csv([...H, '理論在庫数', '倉庫', '他の倉庫の在庫', '他の倉庫のプラス在庫'], list.map(b => [b.code, b.name, b.spec, b.unit, b.qty, list.byLoc ? HONSHA : '全倉庫の合計', othText(b), b.othPos || 0])) }]);
+      const map = new Map(list.map(b => [b.code, b])); map.byLoc = !!list.byLoc; saveBook(map, `在庫リスト_管理者用_${st}.csv`); S.agg.book = map; S.agg.result = null;
       const ng = bookNotCountable(map).length;
       S.tools.stock = `${f.name} から ${list.length}品目(在庫が0以外 ${withStock.length}品目)。「在庫リスト_配布用_${st}.csv」と「在庫リスト_管理者用_${st}.csv」をダウンロードし、このPCの集計用にも保存しました(${S.session})。` + (ng ? `棚卸対象のコードなのに品目マスタにない・非表示の品目が ${ng}件あります(設定 → 帳簿在庫 で確認)。` : '');
     } catch (e) { S.tools.err = `${f.name}: ${e.message}`; }
@@ -12102,6 +12174,7 @@ document.addEventListener('change', ev => {
   if (id === 'rcReason') S.rcReason[S.code.trim()] = t.value;
   if (id === 'impAll') { S.imp.all = t.checked; S.imp.preview = null; render(); }
   if (id === 'impNewT') S.imp.newTarget = t.checked;
+  if (id === 'agPr') { S.agg.pr = t.value; LS.set('f_agg_pr', t.value); render(); }   // v3.13 印刷の絞り込み
   if (['agDate', 'agLoc', 'agInc', 'agZero', 'agEnc'].includes(id)) { const o = S.agg.opt; S.agg.opt = { date: $('#agDate')?.value ?? o.date, loc: $('#agLoc')?.value.trim() ?? o.loc, incDiff: $('#agInc')?.checked ?? o.incDiff, zeroUncounted: $('#agZero')?.checked ?? o.zeroUncounted, enc: $('#agEnc')?.value ?? o.enc }; LS.set('f_agg_opt', S.agg.opt); }
   // v3.6 数え直した数・メモ: 入れた時点で保存(フォーカスが次の欄に移ってから描き直す)
   if (t.classList.contains('rcq') || t.classList.contains('rcm')) {
