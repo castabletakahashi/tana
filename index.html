@@ -25,7 +25,7 @@
 html,body{margin:0;background:var(--concrete);color:var(--ink);font-family:var(--jp);font-size:16px;line-height:1.55;-webkit-text-size-adjust:100%}
 button,input,select,textarea{font:inherit;color:inherit}
 :focus-visible{outline:3px solid var(--signal);outline-offset:2px}
-#app{max-width:720px;margin:0 auto;padding:0 0 calc(76px + env(safe-area-inset-bottom))}
+#app{max-width:720px;margin:0 auto;padding:0 0 calc(76px + env(safe-area-inset-bottom))}#app.wide{max-width:1120px}
 header.bar{position:sticky;top:0;z-index:5;background:var(--concrete);padding:calc(10px + env(safe-area-inset-top)) 16px 10px;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--line)}
 header.bar h1{font-size:17px;margin:0;font-weight:700;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .net{font-size:13px;white-space:nowrap}
@@ -39,6 +39,29 @@ h2{font-size:15px;margin:22px 0 8px;color:var(--steel);font-weight:700}
 .gflow{list-style:none;margin:6px 0;padding:0;counter-reset:g}.gflow li{position:relative;border:2px solid var(--steel);border-radius:10px;background:#fff;padding:8px 10px 8px 12px;margin:0 0 18px;display:flex;flex-direction:column;gap:2px}.gflow li:not(:last-child)::after{content:'▼';position:absolute;left:50%;bottom:-19px;transform:translateX(-50%);color:var(--steel);font-size:14px;line-height:1}.gwho{align-self:flex-start;font-size:11px;font-weight:700;color:#fff;border-radius:9px;padding:1px 8px}.g-c{background:#3b7d3b}.g-a{background:var(--steel)}.g-s{background:#8a6d00}.gsec{margin-top:10px}.gsec summary{cursor:pointer;padding:2px 0}.gbody ol,.gbody ul{margin:6px 0;padding-left:1.4em}.gbody li{margin:3px 0}.gbody table.diff td:first-child{white-space:nowrap;font-weight:700;vertical-align:top}
 h2.step{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:16px}
 table.rc th{white-space:nowrap}table.rc td.num{white-space:nowrap;text-align:right}table.rc input{width:100%;min-width:90px;box-sizing:border-box}
+/* v3.16 数え直しの表 = 棚卸用紙(スマホ集計用).xlsm の入力シート(不定形・キャスターなど)と同じ見た目:
+   BIZ UDPゴシック太字、見出し 黄 #FFFF00(コード・品名は紺の文字)、明細 薄い黄 #FFFFCC、帳簿在庫 #FAC090・実在庫 #FCD5B5、行の区切りは青の二重線 */
+.xlwrap{overflow-x:auto}
+table.xl{border-collapse:collapse;width:100%;min-width:760px;font-family:"BIZ UDPGothic","BIZ UDPゴシック","Yu Gothic UI",sans-serif;font-weight:700;background:#FFFFCC;color:#000;font-size:15px;border:1px solid #4F81BD}
+table.xl th{background:#FFFF00;font-size:14px;text-align:center;padding:3px 4px;border-bottom:3px double #4F81BD;border-left:1px solid #B8CCE4;white-space:nowrap}
+table.xl th.cd,table.xl th.nm{color:#1F497D;font-size:16px}
+table.xl td{border-bottom:3px double #4F81BD;border-left:1px solid #B8CCE4;padding:4px 6px;vertical-align:middle;text-align:center;height:52px}
+table.xl .bk{background:#FAC090;border-left:2px solid #4F81BD}table.xl .rl{background:#FCD5B5;border-left:2px solid #4F81BD}table.xl .in{border-left:2px solid #4F81BD}
+table.xl th.bk,table.xl th.rl{font-size:13px}
+table.xl td.cd{font-size:11px;white-space:nowrap}table.xl td.cd .pill{font-size:10px;margin-top:3px}
+table.xl td.nm{text-align:left;font-size:16px;line-height:1.25;min-width:170px}table.xl td.nm .sp{display:block}
+table.xl td.num{font-size:15px;font-variant-numeric:tabular-nums;white-space:nowrap;text-align:center}
+table.xl .sub{display:block;font-size:11px;font-weight:400;color:var(--steel)}
+table.xl input{background:#fff;border:1px solid #B8CCE4;border-radius:3px;font:inherit;text-align:center;width:100%;min-width:80px;box-sizing:border-box;padding:7px 4px}
+table.xl input.rcm{text-align:left;font-weight:400;font-size:14px;min-width:150px}
+/* v3.17 見出しの下の絞り込みの行(Excel のオートフィルタの代わり。列の並び・色は入力シートのまま。条件が入った欄は橙の枠) */
+table.xl thead tr:first-child th{border-bottom:1px solid #4F81BD}
+table.xl tr.flt th{background:#FFFFCC;padding:3px;border-bottom:3px double #4F81BD;font-weight:400}
+table.xl tr.flt th.bk{background:#FAC090}table.xl tr.flt th.rl{background:#FCD5B5}
+table.xl tr.flt input,table.xl tr.flt select{font:inherit;font-size:13px;font-weight:400;text-align:left;width:100%;min-width:0;box-sizing:border-box;padding:5px 4px;background:#fff;border:1px solid #B8CCE4;border-radius:3px}
+table.xl tr.flt .on{border:2px solid #F79646;background:#FFF4E5}
+table.xl .sub.wh{white-space:normal;max-width:8em;margin:0 auto;line-height:1.2}   /* v3.18 ほかの倉庫の在庫(帳簿在庫の下。列の幅を広げない) */
+table.xl td.none{height:auto;padding:14px;text-align:left;font-weight:400;color:var(--steel)}
 h2.step .no{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;background:var(--steel);color:#fff;font-size:14px}
 p{margin:6px 0}
 .muted{color:var(--steel);font-size:14px}
@@ -113,6 +136,14 @@ textarea{min-height:160px;font-size:13px;font-family:ui-monospace,Menlo,Consolas
 .kv div:last-child{border-right:0}
 .kv span{display:block;font-size:13px;color:var(--steel)}
 .kv b{font-family:var(--fig);font-size:26px;font-variant-numeric:tabular-nums}
+/* v3.15 数える画面の「この端末で数えた合計・在庫帳・差」 */
+.cnt{margin-top:8px;display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));background:var(--panel);border:1px solid var(--line)}
+.cnt>div{padding:8px 10px;border-right:1px solid var(--line)}
+.cnt>div:last-child{border-right:0}
+.cnt span{display:block;font-size:12px;color:var(--steel)}
+.cnt b{font-family:var(--fig);font-size:24px;font-variant-numeric:tabular-nums}
+.cnt .bad{color:var(--bad)}
+.cnt .good{color:var(--good)}
 .note{padding:10px 12px;background:#FFF4CC;border-left:4px solid var(--signal);font-size:14px;margin:10px 0}
 .err{padding:10px 12px;background:#F9DEDC;border-left:4px solid var(--bad);font-size:14px;margin:10px 0;white-space:pre-wrap;word-break:break-word}
 .panel{background:var(--panel);border:1px solid var(--line);padding:12px 14px;margin-top:8px}
@@ -160,7 +191,7 @@ nav.tabs .badge{position:absolute;top:6px;right:calc(50% - 22px);background:var(
 <input type="file" id="photoIn" accept="image/*" capture="environment" hidden>
 <input type="file" id="fileIn" accept=".csv,.tsv,.txt,text/csv,text/plain" hidden>
 <input type="file" id="filesIn" accept=".csv,text/csv" multiple hidden>
-<input type="file" id="rawIn" accept=".xlsx,.csv,.tsv,.txt" multiple hidden>
+<input type="file" id="rawIn" accept=".xlsx,.xlsm,.csv,.tsv,.txt" multiple hidden>
 <script>/* jsQR 1.4.0 (Apache-2.0) */
 (function webpackUniversalModuleDefinition(root, factory) {
 	if(typeof exports === 'object' && typeof module === 'object')
@@ -10276,7 +10307,43 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
            マスタCSVの読み込みは統合(端末の未共有の変更を残す)/ GEN向けCSVは Shift-JIS を選べる /
            ホーム画面以外で開いた時・書き出し忘れの警告 / 書き出したCSVから履歴を戻す
    ========================================================= */
-const APP_VERSION = 'file-3.13';
+const APP_VERSION = 'file-3.18';
+/* v3.18(2026-12-09): 本社倉庫の絞り込みを「取り込み」から「差異リスト(出すところ)」へ移した(ユーザーの指示)。
+   ・取り込みは全件に戻した(v3.15 と同じ): 棚卸セットの「在庫あり」・管理者メニュー①の「在庫がある」・在庫リスト_配布用・数えられない品目の一覧・
+     数える人の「まだ数えていない品目」は、本社倉庫の帳簿が0以外の品目(honshaStock で外していた「本社がマイナス・ほかの倉庫にプラス」の品目も入れる)。
+     集計には、ほかの倉庫にだけ在庫がある品目(本社0・直送などにプラス)も入れる(数え直しの表の「倉庫」の絞り込みで見られるように)
+   ・差異リスト(印刷・CSV)・集計の一覧の件数・要対応・再修正に入れる品目は、本社倉庫の品目だけ(otherWhOnly を外す)。チェックリストの範囲も同じ
+   ・数え直しの表: 既定は本社倉庫の品目だけ。「倉庫」の絞り込み(本社倉庫/ほかの倉庫だけ/すべて)でほかの倉庫の品目も見られる(帳簿在庫の欄の下にほかの倉庫の在庫)
+   ・GEN取込CSV(GEN の棚卸登録): 11月の棚卸で作った GEN取込(710品目。棚卸用紙 xlsm にシートとして貼ってある)と旧Excel の集計シート(倉庫で絞っていない)に合わせ、
+     v3.15 と同じ「棚卸対象の全品目(数えていない品目は 0)+ 数えた品目」に戻した(v3.16 の 283品目に絞るのをやめた)
+   ・Excel で非表示の行を印刷しない・表の列の並び・色・v3.17 の絞り込みは変えていない */
+/* v3.17(2026-12-09): 「4 数え直した数を入れる」の表で、入れたい行をすぐ選べるように絞り込みを足した(表の列の並び・色は v3.16 のまま)。
+   ・表の見出しのすぐ下に絞り込みの行(Excel のオートフィルタの代わり): コード / 品名・規格 / 数え直した数(すべて・未入力・入力済み)/
+     棚卸備考 / 差(すべて・差あり・差なし・プラス・マイナス)。文字の欄は打つたびに表だけ描き直す(フォーカスを残す)。Enter で1行目の「数え直した数」へ
+   ・表の上に「よく使う絞り込み」のボタン(差があって未入力・差がある・未入力・入力済み・すべて。件数つき)。今までの状態・範囲・並べ替え・検索もそのまま
+   ・数える品目(本社倉庫の品目 honshaStock)と差異リストの印刷は変えていない */
+/* v3.16(2026-12-09): 棚卸用紙(スマホ集計用).xlsm の画面にそろえた。
+   ・「4 数え直した数を入れる」の表を、棚卸用紙の入力シート(不定形・キャスターなど)と同じ並び・色にした:
+     コード | 品名(2行目に規格) | 帳簿在庫 | 実在庫 | 数え直した数 | 棚卸備考 | 差。見出しは黄色、明細は薄い黄色、帳簿在庫・実在庫はオレンジ、行の区切りは二重線
+   ・品名だけでは見分けられない品目があるので、品名と規格を並べて出す(数え直しの表・差異リスト・在庫リスト・履歴・GENから更新の一覧・修正記録CSV)。
+     並べ替えに「品名・規格の順」を足した。検索・絞り込みは品目コード・品名・規格のどれでも当たる
+   ・差異リスト(チェックリスト)のずれを直した: Excel で非表示にした行は印刷しない(Excel の印刷と同じ)/棚卸備考の欄に Excel のチェックリストの備考
+     (例「※ﾎﾜｲﾄﾎﾞｰﾄﾞにて在庫管理」)も出す/題名「棚卸チェックリスト」・ＭＳ 明朝・見出しの水色・行の高さを Excel に合わせた/空行(区切り)も Excel の位置に出す
+   ・数える品目は本社倉庫の品目だけ(ユーザーの決定 2026-12-09): 本社倉庫の帳簿が0以外の品目と、だれかが数えた品目だけを集計・差異・GEN取込に出す。
+     直送・井上倉庫などほかの倉庫にだけ在庫がある品目(本社の帳簿が0以下でほかの倉庫にプラスの在庫)は、印刷(v3.13)と同じく全部の画面から外す。
+     GEN取込CSV は棚卸対象の全品目(帳簿0の品目も0で出していた)をやめ、この範囲だけにした。棚卸セットの「在庫あり」も同じ考え方にした */
+/* v3.15(2026-12-03): 数える時に、製造部の製品在庫帳の「棚卸日の在庫」と、この端末で数えた合計を出す。
+   ・製品在庫帳(.xlsx)は自動収集に入れず、管理者が手でコピーして棚卸セットと一緒に配る。数える人は「棚卸セットを読み込む」で2つを一緒に選ぶ(後からでも読める)。
+   ・棚卸日は管理者が棚卸セットを作る時に入れる(CountDate。既定は12月25日・ほかの月は30日)。在庫帳の日の列がない月は、月の列(月末の在庫)を使う。
+   ・在庫帳には品目コードがないので、品名と単重で品目マスタと自動で突き合わせ、決まらないものは管理者メニューの「在庫帳と品目コードの対応」で決めて棚卸セットに入れる。
+   ・数える画面: 品目を読むと「この端末で数えた合計(件数)・在庫帳の数・差」を出す。履歴に「品目ごとの合計」(品目数・登録件数・単位ごとの総数・在庫帳との差)。
+   ・GEN の理論在庫の数は、今までどおり数える人に出さない */
+/* v3.14(2026-12-03): 差異リスト(印刷)の品目と書式を、棚卸用紙(スマホ集計用).xlsm の「チェックリスト」シートに合わせた。
+   ・集計の画面 3 で「チェックリスト」を読み込む(xlsm・xlsx・CSV。シート「チェックリスト」の 品目コード列。品目は手で選んだ一覧なので規則では作らない)。
+     読み込むと、印刷は既定で「チェックリストの品目(全部)」をチェックリストの並び順で出す。棚卸回をまたいで使う(f_checklist)
+   ・印刷の書式は 品目コード | 品目名 | 規格 * | 棚卸数 | 棚卸備考 の5列・A4縦(右上に印刷日、下にページ/総ページ)。棚卸数は GEN取込に出す数(数え直し後)、棚卸備考は数え直しのメモ
+   ・「4 数え直した数を入れる」に 検索(コード・品名・規格のあいまい検索)・状態の絞り込み・範囲(チェックリストの品目/それ以外)・並べ替え を追加。
+     入力した行は、絞り込みを変えるまで表に残す(入れた途端に消えないように) */
 /* v3.13(2026-11-30): 差異リストの印刷を「差異あり/差異なし/全件」から選べるようにし、品目名の横に規格の列を足した。
    帳簿(在庫リスト)は本社倉庫の分だけにする: GEN の在庫リストを「ロケ別表示=する」で出すと品目×ロケーションの行になるので、
    本社倉庫の行だけを理論在庫数にする(直送・経費倉庫・井上倉庫などの在庫は印刷・照合に入れない)。ロケーションの列がない在庫リストは従来どおり全倉庫の合計 */
@@ -10441,7 +10508,10 @@ function decodeText(u8) {   // UTF-8 として正しければ UTF-8、そうで�
   return t.replace(/^﻿/, '');
 }
 /* .xlsx(ZIP の中の XML)の最初のシートを、行の配列(各行は文字の配列)にする。外部ライブラリは使わない(DecompressionStream を使う) */
-async function readXlsxRows(u8) {
+// v3.14: want = 読みたいシートの名前(例「チェックリスト」)。ない時は最初のシート。読んだシートの名前を rows.sheet に入れる。.xlsm(マクロ付き)も同じ形式なので読める
+async function readXlsxRows(u8, want) { return (await openXlsx(u8)).read(want); }
+// v3.15: ブック(ZIP)を1回開いて、シートを名前で何枚でも読めるようにする(製品在庫帳は全部のシートを読むため。共有文字列は1回だけ読む)
+async function openXlsx(u8) {
   const dv = new DataView(u8.buffer, u8.byteOffset, u8.byteLength), td = new TextDecoder();
   let eocd = -1; for (let i = u8.length - 22; i >= Math.max(0, u8.length - 66000); i--) if (dv.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
   if (eocd < 0) throw new Error('Excel のファイル(.xlsx)として読めませんでした');
@@ -10459,32 +10529,43 @@ async function readXlsxRows(u8) {
     return td.decode(await new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer());
   };
   const X = s => new DOMParser().parseFromString(s, 'application/xml');
-  let sheet = 'xl/worksheets/sheet1.xml';
   const wb = await get('xl/workbook.xml'), rels = await get('xl/_rels/workbook.xml.rels');
-  if (wb && rels) {
-    const s = X(wb).getElementsByTagName('sheet')[0], rid = s && [...s.attributes].find(a => /(^|:)id$/.test(a.name) && a.name !== 'sheetId')?.value;
-    for (const r of X(rels).getElementsByTagName('Relationship')) if (r.getAttribute('Id') === rid) { const t = r.getAttribute('Target'); sheet = t.startsWith('/') ? t.slice(1) : 'xl/' + t.replace(/^\.\//, ''); }
-  }
-  const ss = [], sst = await get('xl/sharedStrings.xml');
-  if (sst) for (const si of X(sst).getElementsByTagName('si')) {   // ふりがな(rPh)は読まない
-    let s = ''; for (const ch of si.children) { if (ch.localName === 't') s += ch.textContent; else if (ch.localName === 'r') for (const t of ch.children) if (t.localName === 't') s += t.textContent; }
-    ss.push(s);
-  }
-  const xml = await get(sheet); if (!xml) throw new Error('Excel のシートが見つかりませんでした');
-  const colIx = ref => { let n = 0; for (const ch of String(ref).replace(/\d+/g, '')) n = n * 26 + (ch.charCodeAt(0) - 64); return n - 1; };
-  const rows = [];
-  for (const row of X(xml).getElementsByTagName('row')) {
-    const ri = (parseInt(row.getAttribute('r'), 10) || rows.length + 1) - 1, out = [];
-    for (const c of row.children) {
-      if (c.localName !== 'c') continue;
-      const t = c.getAttribute('t'), v = [...c.children].find(x => x.localName === 'v')?.textContent ?? '';
-      out[colIx(c.getAttribute('r'))] = t === 's' ? (ss[+v] ?? '') : t === 'inlineStr' ? [...c.getElementsByTagName('t')].map(x => x.textContent).join('') : v;
+  const list = wb && rels ? [...X(wb).getElementsByTagName('sheet')] : [], relDoc = rels ? X(rels) : null;
+  const target = s => {   // シートの要素 → ZIP の中のファイル名
+    const rid = s && [...s.attributes].find(a => /(^|:)id$/.test(a.name) && a.name !== 'sheetId')?.value;
+    for (const r of relDoc ? relDoc.getElementsByTagName('Relationship') : []) if (r.getAttribute('Id') === rid) { const t = r.getAttribute('Target'); return t.startsWith('/') ? t.slice(1) : 'xl/' + t.replace(/^\.\//, ''); }
+    return '';
+  };
+  let ss = null;
+  const strings = async () => {
+    if (ss) return ss; ss = []; const sst = await get('xl/sharedStrings.xml');
+    if (sst) for (const si of X(sst).getElementsByTagName('si')) {   // ふりがな(rPh)は読まない
+      let s = ''; for (const ch of si.children) { if (ch.localName === 't') s += ch.textContent; else if (ch.localName === 'r') for (const t of ch.children) if (t.localName === 't') s += t.textContent; }
+      ss.push(s);
     }
-    rows[ri] = Array.from(out, x => x ?? '');
-  }
-  return Array.from(rows, r => r || []);
+    return ss;
+  };
+  const colIx = ref => { let n = 0; for (const ch of String(ref).replace(/\d+/g, '')) n = n * 26 + (ch.charCodeAt(0) - 64); return n - 1; };
+  const read = async want => {
+    const s = (want && list.find(e => String(e.getAttribute('name') || '').trim() === want)) || list[0];
+    const sheetName = s ? String(s.getAttribute('name') || '') : '', sheet = (s && target(s)) || 'xl/worksheets/sheet1.xml';
+    const sst = await strings(), xml = await get(sheet); if (!xml) throw new Error('Excel のシートが見つかりませんでした');
+    const rows = [], hidden = new Set();   // v3.16: Excel で非表示にした行(0始まりの行番号)
+    for (const row of X(xml).getElementsByTagName('row')) {
+      const ri = (parseInt(row.getAttribute('r'), 10) || rows.length + 1) - 1, out = [];
+      if (/^(1|true)$/.test(row.getAttribute('hidden') || '')) hidden.add(ri);
+      for (const c of row.children) {
+        if (c.localName !== 'c') continue;
+        const t = c.getAttribute('t'), v = [...c.children].find(x => x.localName === 'v')?.textContent ?? '';
+        out[colIx(c.getAttribute('r'))] = t === 's' ? (sst[+v] ?? '') : t === 'inlineStr' ? [...c.getElementsByTagName('t')].map(x => x.textContent).join('') : v;
+      }
+      rows[ri] = Array.from(out, x => x ?? '');
+    }
+    const res = Array.from(rows, r => r || []); res.sheet = sheetName; res.hidden = hidden; return res;
+  };
+  return { names: list.map(e => String(e.getAttribute('name') || '').trim()), read };
 }
-async function readTableFile(f) { return /\.xlsx$/i.test(f.name) ? readXlsxRows(f.bytes) : parseDelimited(decodeText(f.bytes)); }
+async function readTableFile(f, sheet) { return /\.xls[xm]$/i.test(f.name) ? readXlsxRows(f.bytes, sheet) : parseDelimited(decodeText(f.bytes)); }
 const findHeader = (rows, name) => rows.slice(0, 20).findIndex(r => r.some(x => String(x).trim() === name));
 function pickFile() { return new Promise(res => { const i = $('#fileIn'); i.value = ''; i.onchange = () => { const f = i.files[0]; if (!f) return res(null); const r = new FileReader(); r.onload = () => res({ name: f.name, text: r.result }); r.readAsText(f, 'utf-8'); }; i.click(); }); }
 
@@ -10505,6 +10586,7 @@ const S = {
   bookUi: { text: '', show: false, err: '' },
   tools: { master: null, stock: null, shu: null, err: '' },   // v3.4 管理者メニューの結果
   agg: { files: [], rows: [], mchg: [], bookText: '', book: null, result: null, filter: 'すべて', err: '', open: '', adjForm: false, pr: LS.get('f_agg_pr', 'diff'),   // v3.13 pr = 印刷の絞り込み
+         rf: 'need', rr: 'all', rs: 'ck', rq: '', keep: new Set(), fc: '', fn: '', fm: '', fi: '', fd: '', rw: 'hon',   // v3.18 rw = 倉庫(hon 本社倉庫・既定 / oth ほかの倉庫だけ / all すべて)。v3.14 数え直しの表: 状態・範囲・並べ替え・検索・入力して表に残す品目 / v3.17 表の絞り込みの行: コード・品名規格・備考・数え直した数・差
          opt: { date: '', loc: '0000000000000', incDiff: false, zeroUncounted: false, enc: 'sjis', ...LS.get('f_agg_opt', {}) } },
   rcMode: LS.get('f_rc_mode', false),   // 再修正モード(再カウント担当の端末)
   rcReason: {},                         // 再修正で選んだ理由 {品目コード: 理由}
@@ -10790,6 +10872,14 @@ function addStock(m, o, qty, honsha, locName) {
   if (honsha) b.qty = rnd(b.qty + qty);
   else if (qty) { const k = locName || 'ロケーションなし'; b.oth[k] = rnd((b.oth[k] || 0) + qty); if (qty > 0) b.othPos = rnd(b.othPos + qty); }
 }
+/* v3.16 数える品目 = 本社倉庫の品目(ユーザーの決定 2026-12-09。棚卸用紙(スマホ集計用).xlsm も本社倉庫の棚卸登録で数えていた):
+   本社倉庫の帳簿が0以外で、「本社の帳簿が0以下・ほかの倉庫(直送・井上倉庫など)にプラスの在庫」でない品目。
+   (例: 本社 −18・直送 +20 の直送品は外す。本社 −1 でほかの倉庫に在庫がない受注品は残す〔2026-11-30 の決定〕) */
+// v3.18: 取り込み(棚卸セット・集計・GEN取込)ではもう使わない。本社倉庫の品目かは、集計の行で otherWhOnly(差異リストを出す時)で決める
+function honshaStock(b) { return !!b && b.qty !== 0 && !(b.qty <= 0 && (b.othPos || 0) > 0); }
+/* v3.13 帳簿の基準日: GEN自動収集の 棚卸用\在庫_棚卸日時点.xlsx・在庫_ロケ別.xlsx は2行目に「基準日 yyyy-mm-dd」が入る
+   (GEN の在庫リストの表示条件「日付」= 何日時点の理論在庫数か。日付が空欄の出力は先の日付の納品まで引いた数になる) */
+const asOfOf = rows => { for (const r of (rows || []).slice(0, 3)) for (const x of r || []) { const m = String(x ?? '').match(/基準日\s*(\d{4}-\d{2}-\d{2})/); if (m) return m[1]; } return ''; };
 const othText = b => typeof b.oth === 'string' ? b.oth : Object.entries(b.oth || {}).map(([k, v]) => `${k} ${fmtN(v)}`).join('・');
 function finishStock(m, byLoc) { for (const b of m.values()) b.oth = othText(b); m.byLoc = !!byLoc; return m; }
 function parseBook(text) {   // v3.4: 行の配列(.xlsx を読んだもの)も受け付ける
@@ -10815,7 +10905,7 @@ function parseBook(text) {   // v3.4: 行の配列(.xlsx を読んだもの)も�
       addStock(m, o, q, true, '');
       if (lc.own >= 0 && g(r, lc.own) === HONSHA) { own = true; Object.assign(m.get(code), { oth: g(r, lc.oth), othPos: num(g(r, lc.othPos)) || 0 }); }
     }
-    return finishStock(m, loc || own);
+    finishStock(m, loc || own); m.asOf = asOfOf(all); return m;
   }
   const [ci, ni, si, ui, bi] = String(cfgVal('ImportColumns', '1,2,3,6,4')).split(',').map(x => parseInt(x, 10) - 1);
   for (const r of all) {
@@ -10890,7 +10980,8 @@ function runAgg() {
   const uniq = (list, f) => [...new Set(list.map(f).filter(Boolean))].join('、');
   // v3.2: 在庫リストには原料なども全部入るので、「未カウント」にするのは品目マスタで棚卸対象の品目だけ(マスタが空なら全部)
   const target = c => !Object.keys(m).length || isTarget(m[c]);
-  const codes = new Set([...by.keys(), ...[...book.values()].filter(b => b.qty !== 0 && target(b.code)).map(b => b.code), ...Object.keys(adj)]);
+  // v3.18: 帳簿の品目は全件(本社倉庫の帳簿が0以外+ほかの倉庫にだけプラスの在庫がある品目)。本社倉庫の品目に絞るのは差異リストを出す時(otherWhOnly)
+  const codes = new Set([...by.keys(), ...[...book.values()].filter(b => (b.qty !== 0 || (b.othPos || 0) > 0) && target(b.code)).map(b => b.code), ...Object.keys(adj)]);
   const out = []; let late = 0;
   for (const code of codes) {
     const list = by.get(code) || [], b = book.get(code), it = m[code], a = adj[code], rq = req[code];
@@ -10915,7 +11006,7 @@ function runAgg() {
       round: maxR, method, reason, fixedBy, fixedAt, warn, late: lateN, req: rq ? rq.round : 0 });
   }
   out.sort((x, y) => Math.abs(y.diff) - Math.abs(x.diff) || x.code.localeCompare(y.code));
-  A.result = { rows: out, n: rows.length, at: nowIso(), late, byLoc: !!book.byLoc };
+  A.result = { rows: out, n: rows.length, at: nowIso(), late, byLoc: !!book.byLoc, asOf: book.asOf || '' };
 }
 const reRunAgg = () => { if (S.agg.result) runAgg(); };
 /* 差異修正記録CSV から、PCで直した内容を戻す(このPCのデータが消えた時・別のPCで続ける時)。このPCにすでにある修正は上書きしない */
@@ -10990,18 +11081,18 @@ function savedBook(session = S.session) {
   const b = bookStore()[session]; if (!b || !b.items) return null;
   const map = new Map(); for (const [code, name, spec, unit, qty, oth, othPos] of b.items) map.set(code, { code, name, spec, unit, qty, oth: oth || '', othPos: othPos || 0 });
   if (b.flagOnly) map.flagOnly = true;
-  map.byLoc = !!b.byLoc;
-  return { map, at: b.at, name: b.name, n: b.items.length, flagOnly: !!b.flagOnly, byLoc: !!b.byLoc };
+  map.byLoc = !!b.byLoc; map.asOf = b.asOf || '';
+  return { map, at: b.at, name: b.name, n: b.items.length, flagOnly: !!b.flagOnly, byLoc: !!b.byLoc, asOf: b.asOf || '' };
 }
 function saveBook(map, name) {
   const all = bookStore();
   // v3.13: byLoc = 本社倉庫の分だけの帳簿(ロケ別表示の在庫リストから作った)。6つ目 = ほかの倉庫の在庫(参考)、7つ目 = ほかの倉庫のプラスの在庫の合計
-  all[S.session] = { at: nowIso(), name: name || '貼り付け', flagOnly: !!map.flagOnly, byLoc: !!map.byLoc, items: [...map.values()].map(b => [b.code, b.name, b.spec, b.unit, b.qty, othText(b), b.othPos || 0]) };
+  all[S.session] = { at: nowIso(), name: name || '貼り付け', flagOnly: !!map.flagOnly, byLoc: !!map.byLoc, asOf: map.asOf || '', items: [...map.values()].map(b => [b.code, b.name, b.spec, b.unit, b.qty, othText(b), b.othPos || 0]) };
   LS.set('f_book', all);
 }
 function clearBook() { const all = bookStore(); delete all[S.session]; LS.set('f_book', all); }
 /* 帳簿にある(帳簿が0以外)のに、品目マスタにない・棚卸対象外で、QRを読んでも登録できない品目 */
-function bookNotCountable(map) { const m = master(); return [...map.values()].filter(b => b.qty !== 0 && !isTarget(m[b.code]) && targetPrefixes().some(px => b.code.toUpperCase().startsWith(px))).map(b => ({ ...b, why: !m[b.code] ? 'マスタにない' : isHidden(m[b.code]) ? 'GENで非表示' : '棚卸対象外' })); }
+function bookNotCountable(map) { const m = master(); return [...map.values()].filter(b => b.qty !== 0 &&!isTarget(m[b.code]) && targetPrefixes().some(px => b.code.toUpperCase().startsWith(px))).map(b => ({ ...b, why: !m[b.code] ? 'マスタにない' : isHidden(m[b.code]) ? 'GENで非表示' : '棚卸対象外' })); }
 /* GEN取込に出す品目(v3.0): 帳簿にあって、差異なし・修正済、または 修正済・差異あり で理由がある品目。
    差異あり(まだ直していない)は設定でオンにした時だけ、未カウントは「0で出力」をオンにした時だけ。再修正中は出さない */
 const aggOut = r => { const o = S.agg.opt; return r.inBook && (r.st === '差異なし' || r.st === '修正済' || (r.st === '修正済・差異あり' && !!r.reason) || (r.st === '差異あり' && o.incDiff) || (r.st === '未カウント' && o.zeroUncounted)); };
@@ -11011,6 +11102,8 @@ const aggOut = r => { const o = S.agg.opt; return r.inBook && (r.st === '差異�
 const GEN_HEAD = ['棚卸日', '品目コード (品目)', 'ロケーションコード (ロケーション)', '製番(ロット品目の場合は「製番」列にロット番号を入力してください)', '棚卸数'];
 function shuRows() {
   const R = S.agg.result, m = master(), list = R ? R.rows : [], by = new Map(list.map(r => [r.code, r]));
+  // v3.18: v3.15 と同じに戻した(11月の棚卸で作った GEN取込 = 棚卸対象の全品目。旧Excel の集計シートも倉庫で絞っていない)。
+  //        v3.16 の「本社倉庫の品目だけ(283品目)」はやめた。本社倉庫で絞るのは差異リスト(紙で確かめる品目)だけ
   const codes = new Set(Object.values(m).filter(isTarget).map(x => x.Title));
   for (const r of list) if (r.n > 0) codes.add(r.code);
   const rows = [], excluded = [];
@@ -11034,7 +11127,7 @@ function genStockList(rows) {
   for (const r of rows.slice(hi + 1)) { const code = g(r, ci); if (code) addStock(m, { code, name: g(r, ni), spec: g(r, si), unit: g(r, ui) }, num(g(r, qi).replace(/,/g, '')) || 0, !loc || isHonsha(g(r, lc.li), g(r, lc.lci)), g(r, lc.li) || g(r, lc.lci)); }
   const list = [...finishStock(m, loc).values()];
   if (!list.length) throw new Error('在庫リストから品目が1件も読めませんでした');
-  list.byLoc = loc;
+  list.byLoc = loc; list.asOf = asOfOf(rows);
   return list;
 }
 /* ③ Excel で直した集約CSVを、GEN の棚卸登録に取り込める形に整える(旧「集約CSVをGEN用に整える.bat」と同じ確かめ方)。
@@ -11078,22 +11171,36 @@ function fixShu(mainText, beforeText, opt) {
 /* ---------- 棚卸セット(v3.6): 配るファイルを1つにする ----------
    品目マスタ+在庫あり(数は入れない)+棚卸回+棚卸対象の頭文字 を1つのCSVにする。数える人はこれを1回読み込むだけ */
 const SET_KIND = '棚卸セット';
-const SET_COLS = ['Kind', 'Session', 'TargetPrefixes', 'Title', 'ItemName', 'Spec', 'Unit', 'Category', 'Packs', 'InGen', 'Source', 'InStock'];
+// v3.15: CountDate = 棚卸日(製品在庫帳のどの日の在庫を出すか)。ZaikoKeys = その品目に当てる製品在庫帳の品名(「|」区切り)。ZaikoSkip = 品目に当てない在庫帳の品名(1行目だけ)
+const SET_COLS = ['Kind', 'Session', 'TargetPrefixes', 'Title', 'ItemName', 'Spec', 'Unit', 'Category', 'Packs', 'InGen', 'Source', 'InStock', 'CountDate', 'ZaikoKeys', 'ZaikoSkip'];
 function buildSetCsv() {
-  const m = master(), sb = savedBook(), tp = targetPrefixes().join('|');
+  const m = master(), sb = savedBook(), tp = targetPrefixes().join('|'), cd = setCountDate(), zk = zSetKeys();
   const rows = Object.values(m).sort((a, b) => a.Title.localeCompare(b.Title))
-    .map(o => [SET_KIND, S.session, tp, o.Title, o.ItemName, o.Spec, o.Unit, o.Category, o.Packs, o.InGen !== false, o.Source || 'GEN', sb && sb.map.get(o.Title)?.qty ? 1 : 0]);
-  return { name: `棚卸セット_${fileSafe(S.session)}_${stamp()}.csv`, text: csv(SET_COLS, rows), n: rows.length };
+    .map((o, i) => [SET_KIND, S.session, tp, o.Title, o.ItemName, o.Spec, o.Unit, o.Category, o.Packs, o.InGen !== false, o.Source || 'GEN', sb && sb.map.get(o.Title)?.qty ? 1 : 0, cd, (zk.byCode.get(o.Title) || []).join('|'), i ? '' : zk.skip.join('|')]);
+  return { name: `棚卸セット_${fileSafe(S.session)}_${stamp()}.csv`, text: csv(SET_COLS, rows), n: rows.length, cd, zk: zk.n };
 }
-/* 数える人の端末: 棚卸セットを読み込む(品目マスタは置き換え、棚卸回と頭文字もそろえる)。古い形式(品目マスタCSV・在庫リスト)も読める */
-async function loadSetFile() {
-  const f = await pickFile(); if (!f) return;
+/* 数える人の端末: 棚卸セットを読み込む(品目マスタは置き換え、棚卸回と頭文字もそろえる)。古い形式(品目マスタCSV・在庫リスト)も読める。
+   v3.15: 製品在庫帳(.xlsx)も一緒に選べる(棚卸セットを先に読んでから在庫帳を読む。どちらか1つだけでもよい) */
+async function loadSetFile(files) {
+  files = files || await pickRaw(true); if (!files || !files.length) return;
+  const xl = files.filter(f => /\.xls[xm]$/i.test(f.name)), tx = files.filter(f => !/\.xls[xm]$/i.test(f.name));
+  if (tx.length > 1) throw new Error('棚卸セット(CSV)は1つだけ選んでください');
+  if (xl.length > 1) throw new Error('製品在庫帳(Excel)は1つだけ選んでください');
+  busy('読み込み中…');
+  try {
+    const msg = [];
+    if (tx.length) msg.push(await loadSetText({ name: tx[0].name, text: decodeText(tx[0].bytes) }));
+    if (xl.length) msg.push(await loadZaikoFile(xl[0]));
+    const s = msg.filter(Boolean).join(' / '); if (s) toast(s, 6000);
+  } finally { unbusy(); }
+}
+async function loadSetText(f) {
   const rows = parseDelimited(f.text), h = (rows[0] || []).map(x => String(x).trim());
   if (h[0] !== 'Kind' || String((rows[1] || [])[0] || '').trim() !== SET_KIND) {
-    if (h.includes('Title') && h.includes('ItemName')) { pickFile = (orig => async () => { pickFile = orig; return f; })(pickFile); await importMasterFile(); return; }   // 旧: 品目マスタ_….csv
+    if (h.includes('Title') && h.includes('ItemName')) { pickFile = (orig => async () => { pickFile = orig; return f; })(pickFile); await importMasterFile(); return ''; }   // 旧: 品目マスタ_….csv
     const map = parseBook(f.text);
-    if (map.size && h.some(x => x === '品目コード')) { if (!S.session) throw new Error('先に設定で棚卸回を入れてください'); saveBook(map, f.name); toast(`在庫リスト ${map.size}品目を読み込みました`); return; }   // 旧: 在庫リスト
-    throw new Error('棚卸セットの形式ではありません。管理者が配った「棚卸セット_….csv」を選んでください');
+    if (map.size && h.some(x => x === '品目コード')) { if (!S.session) throw new Error('先に設定で棚卸回を入れてください'); saveBook(map, f.name); return `在庫リスト ${map.size}品目を読み込みました`; }   // 旧: 在庫リスト
+    throw new Error('棚卸セットの形式ではありません。管理者が配った「棚卸セット_….csv」(と製品在庫帳の .xlsx)を選んでください');
   }
   const ix = {}; SET_COLS.forEach(c => ix[c] = h.indexOf(c));
   const g = (r, c) => ix[c] >= 0 ? String(r[ix[c]] ?? '').trim() : '';
@@ -11111,7 +11218,14 @@ async function loadSetFile() {
   if (S.session !== ses) { S.session = ses; LS.set('f_session', ses); S.exportInfo = null; LS.del('f_export'); resetAggMem(); }
   const tp = g(data[0], 'TargetPrefixes').split('|').filter(Boolean).join(','); if (tp) { S.cfg.TargetPrefixes = tp; LS.set('f_cfg', S.cfg); }
   saveMaster(m); LS.set('f_master_at', f.name); saveBook(book, f.name); S.agg.result = null;
-  toast(`棚卸セットを読み込みました: 棚卸回 ${ses}・品目 ${data.length}件・在庫がある品目 ${todoItems().all.length}`, 5000);
+  // v3.15 棚卸日と、製品在庫帳の品名と品目コードの対応(管理者が決めたもの)。列がない古い棚卸セットの時は今のまま
+  const cd = g(data[0], 'CountDate'); if (/^\d{4}-\d{2}-\d{2}$/.test(cd)) LS.set(CDATE_KEY, cd);
+  if (ix.ZaikoKeys >= 0) {
+    const zm = {}; for (const r of data) for (const k of g(r, 'ZaikoKeys').split('|').filter(Boolean)) zm[k] = g(r, 'Title');
+    for (const k of g(data[0], 'ZaikoSkip').split('|').filter(Boolean)) zm[k] = '-';
+    saveZmap(zm); LS.set('f_zk_use', Object.keys(zm).length > 0);
+  }
+  return `棚卸セットを読み込みました: 棚卸回 ${ses}・品目 ${data.length}件・在庫がある品目 ${todoItems().all.length}` + (/^\d{4}-\d{2}-\d{2}$/.test(cd) ? `・棚卸日 ${mdOf(cd)}` : '');
 }
 /* 管理者のPC: GEN の品目マスタと在庫リストのエクセル出力を「まとめて選ぶ」と、どちらかを見分けて、品目マスタを更新し、
    在庫リスト(理論在庫数つき)をこのPCに保存し、棚卸セットをダウンロードする */
@@ -11131,43 +11245,270 @@ async function prepSet(files, ses) {
   }
   S.imp.recsFile = M; S.imp.all = !!M.full; const p = previewImport(); S.imp.recsFile = null; S.imp.all = false;
   const sum = applyImport(p);
-  const map = new Map(K.map(b => [b.code, b])); map.byLoc = !!K.byLoc; saveBook(map, names.stock); S.agg.book = map; S.agg.result = null;
+  const map = new Map(K.map(b => [b.code, b])); map.byLoc = !!K.byLoc; map.asOf = K.asOf || ''; saveBook(map, names.stock); S.agg.book = map; S.agg.result = null;
   const set = buildSetCsv(); await shareFilesOrDownload([set]);
   const tgt = Object.values(master()).filter(isTarget);
-  return { set: set.name, sum, p, names, byLoc: !!K.byLoc, nOth: K.filter(b => b.oth).length, nStock: K.length, nStockNz: K.filter(b => b.qty !== 0).length, nTarget: tgt.length, nTodo: tgt.filter(it => map.get(it.Title)?.qty).length, ng: bookNotCountable(map).length };
+  return { set: set.name, cd: set.cd, zk: set.zk, sum, p, names, byLoc: !!K.byLoc, asOf: K.asOf || '', nOth: K.filter(b => b.oth).length, nStock: K.length, nStockNz: K.filter(b => b.qty !== 0).length, nTarget: tgt.length, nTodo: tgt.filter(it => map.get(it.Title)?.qty).length, ng: bookNotCountable(map).length };
 }
+/* ---------- v3.15 製品在庫帳(製造部の Excel)の在庫を、数える時に出す ----------
+   ・製品在庫帳は製造部が管理する Excel。自動収集には入れず、管理者が手でコピー(.xlsx)して、棚卸セットと一緒に配る・読み込む。
+   ・つくり: シートは製品の種類別。A列が「製品名」の行が見出しで、月の列(6月〜5月。月末の在庫)と、日の列(Excel の日付。1か月ずつのかたまり)が並ぶ。
+     1品目は「製品名(単重)」の行から始まる行のかたまりで、「在庫量」と書いた行が在庫(日の列 = その日の終わりの在庫。先の日は予定の出荷・製造まで入っている)。
+   ・出す数 = 棚卸日(棚卸セットに入る。ない時は今日)の列の「在庫量」。その月に日の列がない時(過ぎた月など)は、その月の月の列(月末の在庫)。
+   ・在庫帳には品目コードがない → 品名と単重で品目マスタと自動で突き合わせる。決まらない品名・違う品目は、管理者のPCの「在庫帳と品目コードの対応」で決め、
+     棚卸セット(ZaikoKeys・ZaikoSkip)に入れて配る。
+   ・GEN の理論在庫の数は、今までどおり数える人に出さない(出すのは製品在庫帳の数だけ) */
+const ZK_KEY = 'f_zaiko', ZMAP_KEY = 'f_zmap', CDATE_KEY = 'f_count_date';
+const zaiko = () => { const z = LS.get(ZK_KEY, null); return z && Array.isArray(z.items) && z.items.length ? z : null; };
+const zmap = () => LS.get(ZMAP_KEY, {}) || {};
+const zMemo = { v: 0, key: '', val: null };
+function saveZmap(m) { LS.set(ZMAP_KEY, m); zMemo.v++; }
+const todayIso = () => { const d = new Date(); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; };
+const mdOf = iso => { const m = String(iso || '').match(/^\d{4}-(\d{2})-(\d{2})$/); return m ? `${+m[1]}/${+m[2]}` : ''; };
+// 棚卸日の既定: 12月は25日、ほかの月は30日(2月は月末)。管理者が棚卸セットを作る時に直せる
+function defaultCountDate(ses) { const m = String(ses || '').match(/^(\d{4})-(\d{2})$/); if (!m) return ''; const mo = +m[2], last = new Date(+m[1], mo, 0).getDate(); return `${m[1]}-${m[2]}-${pad(mo === 12 ? 25 : Math.min(30, last))}`; }
+const countDate = () => { const d = LS.get(CDATE_KEY, ''); return /^\d{4}-\d{2}-\d{2}$/.test(d) ? d : ''; };
+const setCountDate = () => { const d = countDate(); return d && S.session && d.startsWith(S.session) ? d : defaultCountDate(S.session); };   // 棚卸セットに入れる棚卸日
+const zDate = () => countDate() || todayIso();   // 在庫帳のどの日の在庫を出すか
+const fyOf = iso => { const y = +iso.slice(0, 4), m = +iso.slice(5, 7); return m >= 6 ? y : y - 1; };   // 期の始まりの年(6月始まり)
+const xlsDate = v => { const s = String(v ?? '').trim(); if (!/^\d{5}(\.0+)?$/.test(s)) return ''; const n = Math.round(+s); if (n < 30000 || n > 80000) return ''; return new Date(Date.UTC(1899, 11, 30) + n * 864e5).toISOString().slice(0, 10); };
+const zKey = s => String(s ?? '').normalize('NFKC').replace(/\|/g, '/').replace(/\s+/g, ' ').trim();
+/* 1枚のシートから「在庫量」の行を読む。date の月の日の列(と月末の列)の数を返す */
+function zSheet(rows, sheet, date) {
+  const hr = rows.slice(0, 20).findIndex(r => String(r?.[0] ?? '').trim() === '製品名'); if (hr < 0) return null;
+  const H = rows[hr] || [], ym = date.slice(0, 7), mon = +date.slice(5, 7), days = {}; let blk = '', first = -1, anyDate = '';
+  for (let c = 0; c < H.length; c++) {   // 日の列: 続いている日付の列のかたまりごとに、最初の日付の月をそのかたまりの月にする(2月のかたまりは3月の頭まで続くため)
+    const d = xlsDate(H[c]); if (!d) { blk = ''; continue; }
+    if (first < 0) { first = c; anyDate = d; } if (!blk) blk = d.slice(0, 7);
+    if (blk === ym && d.slice(0, 7) === ym) days[d] = c;
+  }
+  let mcol = -1;   // 月の列(月末の在庫): 日の列より左で、見出しが月の数(「6」「12月」など)
+  for (let c = 1; c < (first < 0 ? H.length : first); c++) { const m = String(H[c] ?? '').normalize('NFKC').trim().match(/^(\d{1,2})月?$/); if (m && +m[1] === mon) { mcol = c; break; } }
+  const items = []; let name = '';
+  for (let r = hr + 1; r < rows.length; r++) {
+    const R = rows[r] || [], a = String(R[0] ?? '').trim(); if (a && !name && !/^[\d.,\s]+$/.test(a)) name = a;   // かたまりの最初の A列 = 製品名(単重)。数字だけのセル(かたまりの間のメモ)は品名にしない
+    let lab = -1; for (let c = 1; c < Math.min(R.length, 30); c++) if (String(R[c] ?? '').trim() === '在庫量') { lab = c; break; }
+    if (lab < 0) continue;
+    if (name) { const d = {}; for (const [k, c] of Object.entries(days)) d[k] = num(R[c]); items.push({ k: zKey(name), s: sheet, d, m: mcol >= 0 ? num(R[mcol]) : null }); }
+    name = '';
+  }
+  return { items, hasDay: Object.keys(days).length > 0, hasMonth: mcol >= 0, anyDate };
+}
+async function parseZaiko(raw, date) {
+  const b = await openXlsx(raw.bytes), by = new Map(); let hasDay = false, hasMonth = false, anyDate = '', nSheet = 0;
+  for (const name of b.names) {
+    const z = zSheet(await b.read(name), name, date); if (!z || !z.items.length) continue;
+    nSheet++; hasDay = hasDay || z.hasDay; hasMonth = hasMonth || z.hasMonth; anyDate = anyDate || z.anyDate;
+    for (const x of z.items) {   // 同じ品名が2か所にあれば足す
+      const o = by.get(x.k);
+      if (!o) { by.set(x.k, { ...x, n: 1 }); continue; }
+      o.n++; if (!o.s.split('・').includes(x.s)) o.s += '・' + x.s; o.m = o.m == null && x.m == null ? null : rnd((o.m || 0) + (x.m || 0));
+      for (const [k, v] of Object.entries(x.d)) o.d[k] = o.d[k] == null && v == null ? null : rnd((o.d[k] || 0) + (v || 0));
+    }
+  }
+  if (!by.size) throw new Error(`${raw.name}: 製品在庫帳の形式ではありません(A列が「製品名」の見出しと、「在庫量」の行があるシートが見つかりません)`);
+  if (anyDate && fyOf(anyDate) !== fyOf(date)) throw new Error(`${raw.name}: この製品在庫帳は ${fyOf(anyDate)}年6月〜${fyOf(anyDate) + 1}年5月の分です。${mdOf(date)}(${date.slice(0, 4)}年)の在庫は入っていません`);
+  if (!hasDay && !hasMonth) throw new Error(`${raw.name}: ${date.slice(0, 4)}年${+date.slice(5, 7)}月の列がありません`);
+  return { name: raw.name, fileAt: raw.at || 0, at: nowIso(), ym: date.slice(0, 7), src: hasDay ? 'day' : 'month', sheets: nSheet, items: [...by.values()] };
+}
+async function loadZaikoFile(raw) {
+  const date = zDate(), z = await parseZaiko(raw, date);
+  LS.set(ZK_KEY, z); zMemo.v++;
+  const R = zResolve();
+  return `製品在庫帳を読み込みました: ${z.items.length}品名・${mdOf(date)}の在庫${z.src === 'month' ? '(日ごとの列がないため月末の数)' : ''}・品目コードに当てた品目 ${R.byCode.size}`;
+}
+// 在庫帳の1品名の、棚卸日の在庫。{ q, src } / 出せない時 { q: null, err }
+function zQty(x, z = zaiko(), date = zDate()) {
+  if (!z) return { q: null, err: 'なし' };
+  if (z.ym !== date.slice(0, 7)) return { q: null, err: `読み込んだ在庫帳は ${+z.ym.slice(5)}月の分です(棚卸日 ${mdOf(date)})。読み込み直してください` };
+  if (z.src === 'day') return date in x.d ? { q: x.d[date], src: 'day' } : { q: null, err: `在庫帳に ${mdOf(date)} の列がありません` };
+  return { q: x.m, src: 'month' };
+}
+/* 品名と品目マスタの突き合わせ。名前は NFKC・大文字・空白/ハイフン/かっこ/×を除いて比べる。単重(◯kg)は別に比べる */
+const zN = s => String(s ?? '').normalize('NFKC').toUpperCase();
+const zW = s => { const m = zN(s).match(/(\d+(?:\.\d+)?)\s*KG/); return m ? +m[1] : null; };
+const zC = s => zN(s).replace(/\d+(?:\.\d+)?\s*KG/g, '').replace(/[\s\-‐−.・()\[\]×]/g, '');
+const zS = s => zN(s).replace(/\d+(?:\.\d+)?\s*KG/g, '').replace(/[\s\-‐−.・×]/g, '');   // かっこを残す(かっこの有無だけ違う別品目を分ける)
+function zParse(k) {   // 「製品名 (25kg) メモ」→ 製品名・単重。製品名の最初の語 = core、残り(ポリ袋・箱・硬 など)= qual
+  const s = zN(k).replace(/\s+/g, ' ').trim(), m = s.match(/^(.*?)\(\s*(\d+(?:\.\d+)?)\s*KG\s*\)(.*)$/);
+  const prod = (m ? m[1] : s).trim(), core = prod.split(/[\s(]/)[0];
+  return { prod, w: m ? +m[2] : null, p: zC(prod), ps: zS(prod), core: zC(core), qual: prod.slice(core.length).split(/[\s()]+/).filter(Boolean).map(zC).filter(Boolean) };
+}
+function zGen() {
+  return Object.values(master()).filter(isTarget).map(it => {
+    const toks = zN(it.ItemName).split(/\s+/).filter(Boolean), names = [it.ItemName];
+    if (toks.length > 1 && /^[゠-ヿ]+$/.test(toks[0])) names.push(toks.slice(1).join(' '));   // 先頭のカタカナの語(シリーズ名)を除いた名前も見る
+    const tk = new Set(); for (const n of names) for (const t of zN(n).split(/[\s()]+/)) { const c = zC(t); if (c) tk.add(c); }
+    return { it, k: new Set(names.map(zC)), ks: new Set(names.map(n => zC(n + ' ' + (it.Spec || '')))), st: new Set(names.map(zS)), tk, w: zW(it.Spec) ?? zW(it.ItemName), all: zC(it.ItemName + ' ' + (it.Spec || '')) };
+  });
+}
+function zMatch(k, G) {
+  const z = zParse(k), wok = g => g.w == null || z.w == null || g.w === z.w, qok = g => z.qual.every(q => g.all.includes(q));
+  const lv = [
+    G.filter(g => g.ks.has(z.p) && wok(g)),                                    // 品名+規格(単重を除く)が同じ
+    G.filter(g => g.k.has(z.p) && wok(g)),                                     // 品名が同じ
+    z.qual.length ? G.filter(g => g.k.has(z.core) && wok(g) && qok(g)) : [],   // 最初の語が品名と同じで、ほかの語(ポリ袋・硬 など)が品名か規格にある
+    G.filter(g => (g.tk.has(z.p) || (z.qual.length && g.tk.has(z.core) && qok(g))) && wok(g)),   // 品名の中の1語と同じ
+  ];
+  for (const l of lv) {
+    if (!l.length) continue;
+    const ex = l.filter(g => g.w != null && g.w === z.w); let best = ex.length ? ex : l;
+    if (best.length > 1) { const st = best.filter(g => g.st.has(z.ps)); if (st.length) best = st; }
+    return { code: best.length === 1 ? best[0].it.Title : '', cands: best.map(g => g.it.Title) };
+  }
+  return { code: '', cands: [] };
+}
+/* 在庫帳の全部の品名 → 品目コード。how: auto(自動で1つに決まった)/ manual(管理者が決めた)/ skip(当てない)/ multi(候補が2つ以上)/ none(見つからない) */
+function zResolve() {
+  const z = zaiko(); if (!z) return { rows: [], byCode: new Map(), cnt: {}, z: null };
+  const date = zDate(), key = [zMemo.v, z.at, LS.get('f_master_at', ''), masterCount(), targetPrefixes().join(), date].join('|');
+  if (zMemo.key === key) return zMemo.val;
+  const mp = zmap(), G = zGen(), m = master(), byCode = new Map(), cnt = { auto: 0, manual: 0, skip: 0, multi: 0, none: 0 };
+  const rows = z.items.map(x => {
+    const r = zMatch(x.k, G), man = mp[x.k], qq = zQty(x, z, date); let code = '', how;
+    if (man === '-') how = 'skip'; else if (man && m[man]) { code = man; how = 'manual'; } else if (r.code) { code = r.code; how = 'auto'; } else how = r.cands.length ? 'multi' : 'none';
+    cnt[how]++;
+    if (code) { const o = byCode.get(code) || { q: 0, keys: [], err: '' }; o.keys.push(x.k); if (qq.q == null) o.err = qq.err || '数が読めません'; else o.q = rnd(o.q + qq.q); byCode.set(code, o); }
+    return { ...x, ...qq, code, how, cands: r.cands, man: man || '' };
+  });
+  return (zMemo.key = key, zMemo.val = { rows, byCode, cnt, z, date });
+}
+// 品目コード → 在庫帳の数({ q, keys, err, date, src })。在庫帳がない時は null、在庫帳に当てた品名がない時は { none: true }
+function zFor(code) { const R = zResolve(); if (!R.z) return null; const o = R.byCode.get(code); return o ? { ...o, date: R.date, src: R.z.src } : { none: true, date: R.date }; }
+// 棚卸セットに入れる対応: 管理者が決めた品名(と、このPCに在庫帳があれば自動で決まった品名)
+function zSetKeys() {
+  const mp = zmap(), m = master(), byCode = new Map(), skip = [];
+  const add = (c, k) => { if (!m[c]) return; const a = byCode.get(c) || []; if (!a.includes(k)) a.push(k); byCode.set(c, a); };
+  for (const [k, c] of Object.entries(mp)) if (c === '-') skip.push(k); else add(c, k);
+  for (const r of zResolve().rows) if (r.how === 'auto') add(r.code, r.k);
+  return { byCode, skip, n: [...byCode.values()].reduce((s, a) => s + a.length, 0) };
+}
+const isKgUnit = u => /^(KG|キロ|キログラム)$/.test(zN(u).trim());
+// 数える画面などに出す1行: 在庫帳の数(管理単位が kg の品目は、単重を掛けた kg も)
+function zText(it, zi) {
+  if (!zi || zi.none) return '';
+  if (zi.err) return `<span style="color:var(--bad)">${esc(zi.err)}</span>`;
+  const w = zi.keys.length === 1 ? zParse(zi.keys[0]).w : null, kg = isKgUnit(it?.Unit) && w ? `(×${fmtN(w)}kg = ${fmtN(rnd(zi.q * w))}kg)` : '';
+  return `<b>${fmtN(zi.q)}</b> ${kg ? '袋・箱など ' + kg : esc(it?.Unit || '')}`;
+}
+/* この端末で数えた合計(取り消した登録は除く)。再修正(第2回〜)は別に回ごとに足す */
+function countedSum(rows = sessionLog()) {
+  const vd = voidedIds(rows), by = new Map();
+  for (const e of rows) {
+    if (e.EntryType === 'void' || vd.has(e.Title) || !['count', 'recount'].includes(e.EntryType)) continue;
+    let o = by.get(e.ItemCode); if (!o) by.set(e.ItemCode, o = { code: e.ItemCode, name: e.ItemName, qty: 0, n: 0, rc: {}, locs: new Set(), last: '' });
+    if (e.EntryType === 'recount') { const r = roundOf(e); o.rc[r] = rnd((o.rc[r] || 0) + (num(e.Qty) || 0)); } else { o.qty = rnd(o.qty + (num(e.Qty) || 0)); o.n++; }
+    if (e.Location) o.locs.add(e.Location); if (e.ScannedAt > o.last) o.last = e.ScannedAt;
+  }
+  return by;
+}
+
 /* ---------- 数え直し(v3.6): 紙に書いた数をアプリに入れる ----------
    対象 = 集計で「差異あり・未カウント・帳簿なし」になった品目と、数え直しの数を入れた品目。紙(差異リスト)と同じ品目コード順 */
 const DIFF_ST = ['差異あり', '未カウント', '帳簿なし', '対象外', '修正済', '修正済・差異あり'];
-const diffRows = () => { const R = S.agg.result; return R ? R.rows.filter(r => DIFF_ST.includes(r.st)).sort((a, b) => a.code.localeCompare(b.code)) : []; };
+// v3.13: 本社倉庫の品目でない行(ほかの倉庫にだけ在庫がある直送品など。otherWhOnly)は、印刷した紙と同じく「4 数え直した数を入れる」の表にも出さない
+//        (数え直しの数を入れればその品目は表に出る。「差異リストにない品目を直す」で探して入れられる)
+const diffRows = () => { const R = S.agg.result; return R ? R.rows.filter(r => DIFF_ST.includes(r.st) && !otherWhOnly(r)).sort((a, b) => a.code.localeCompare(b.code)) : []; };
 const firstQty = r => r.raw != null ? r.raw : r.qty;   // 数え直す前(担当者の登録の合計)の数。v3.9.2: 遅れて届いたCSVで集計し直しても最新になるよう、集計の結果から取る
 const stLabel = st => st === '修正済' ? '数え直し済' : st === '修正済・差異あり' ? '数え直し済(差あり)' : st;
-/* v3.13 印刷の絞り込み: 差異あり(従来の差異リスト)/ 差異なし / 全件。本社倉庫の品目だけを印刷する */
-const PRINT_SCOPES = [['diff', '差異あり'], ['same', '差異なし'], ['all', '全件(差異あり+差異なし)']];
-const printScope = () => PRINT_SCOPES.some(([k]) => k === S.agg.pr) ? S.agg.pr : 'diff';
+/* v3.14 チェックリスト = 差異リスト(印刷)に載せる品目と並び順。棚卸用紙(スマホ集計用).xlsm の「チェックリスト」シート
+   (品目コード | 品目名 | 規格 * | 棚卸数 | 棚卸備考)を読み込む。品目は手で選んだ一覧(PC・取鍋・Dry-Free などを外す)なので規則では作らない。
+   同じ品目コードが2行以上あれば最初の行だけを使う。棚卸回をまたいで使う */
+const CHK_KEY = 'f_checklist';
+const checklist = () => { const c = LS.get(CHK_KEY, null); return c && Array.isArray(c.items) && c.items.length ? c : null; };
+async function loadChecklist(raw) {
+  const rows = await readTableFile(raw, 'チェックリスト'), hi = findHeader(rows, '品目コード');
+  if (hi < 0) throw new Error(`${raw.name}: 見出し「品目コード」が見つかりません。棚卸用紙の「チェックリスト」シート(品目コード・品目名・規格・棚卸数・棚卸備考)があるファイルを選んでください${rows.sheet ? `(読んだシート: ${rows.sheet})` : ''}`);
+  const h = rows[hi].map(x => String(x).trim()), ci = h.indexOf('品目コード'), ni = h.indexOf('品目名'), si = h.findIndex(x => /^規格/.test(x)), bi = h.findIndex(x => /備考/.test(x));
+  // v3.16: Excel で非表示にした行(hid)は印刷しない・数え直しの表のチェックリストの範囲にも入れない(Excel の印刷と同じ)。
+  //        棚卸備考の列の文(例「※ﾎﾜｲﾄﾎﾞｰﾄﾞにて在庫管理」)は note に残して印刷する。表示している空行は、次の品目の前の区切り(gap)として印刷する
+  const hidRows = rows.hidden || new Set(), seen = new Map(), items = []; let dup = 0, gap = 0, nHid = 0;
+  rows.slice(hi + 1).forEach((r, k) => {
+    const ri = hi + 1 + k, hid = hidRows.has(ri), code = String(r[ci] ?? '').trim();
+    if (!code) { if (!hid && items.length) gap++; return; }
+    const note = bi >= 0 ? String(r[bi] ?? '').replace(/\s+$/, '') : '';
+    const o = seen.get(code);
+    if (o) { dup++; if (o.hid && !hid) { o.hid = false; nHid--; } if (!o.note && note) o.note = note; return; }   // 同じコードの2行目以降は最初の行にまとめる
+    const it = { code, name: ni >= 0 ? String(r[ni] ?? '').trim() : '', spec: si >= 0 ? String(r[si] ?? '').trim() : '', note, hid, gap: hid ? 0 : gap };
+    if (!hid) gap = 0; else nHid++;
+    seen.set(code, it); items.push(it);
+  });
+  if (!items.length) throw new Error(`${raw.name}: 品目コードが1つも入っていません`);
+  LS.set(CHK_KEY, { name: raw.name, sheet: rows.sheet || '', at: nowIso(), items, dup, nHid, ver: 2 });
+  return { n: items.length - nHid, dup, nHid, sheet: rows.sheet || '' };
+}
+// v3.16 印刷・表に使うチェックリストの品目(Excel で非表示の行を除く)
+const ckItems = () => { const c = checklist(); return c ? c.items.filter(x => !x.hid) : []; };
+// 集計にない品目(帳簿0・だれも数えていない)の行。棚卸数 0 で出す
+function blankRow(code, x) { const m = master()[code]; return { code, name: m?.ItemName || x?.name || '', spec: m?.Spec || x?.spec || '', unit: m?.Unit || '', book: 0, qty: 0, raw: 0, diff: 0, st: '差異なし', inBook: false, none: true, n: 0, who: '', loc: '' }; }
+// チェックリストの品目を、チェックリストの並び順で集計の結果と結び付ける(ck = チェックリストの何番目か)
+function checkRows() {
+  const R = S.agg.result, items = ckItems(); if (!items.length || !R) return [];
+  const by = new Map(R.rows.map(r => [r.code, r]));
+  return items.map((x, i) => ({ ...(by.get(x.code) || blankRow(x.code, x)), ck: i + 1, ckNote: x.note || '', ckGap: x.gap || 0 }));
+}
+const ckIndex = () => new Map(ckItems().map((x, i) => [x.code, i + 1]));
+const isDiffRow = r => DIFF_ST.includes(r.st);   // 差異あり・未カウント・帳簿なし・対象外・数え直し済
+/* v3.13 印刷の絞り込み: 差異あり(従来の差異リスト)/ 差異なし / 全件。本社倉庫の品目だけを印刷する
+   v3.14 チェックリストを読み込んだ時は「チェックリストの品目(全部)」「チェックリストのうち差異あり」を足し、既定はチェックリスト(全部) */
+const PRINT_SCOPES_CK = [['ck', 'チェックリストの品目(全部・チェックリストの順)'], ['ckdiff', 'チェックリストのうち差異あり']];
+const PRINT_SCOPES = [['diff', '差異あり(全品目から)'], ['same', '差異なし(全品目から)'], ['all', '全件(全品目)']];
+const printScopes = () => checklist() ? [...PRINT_SCOPES_CK, ...PRINT_SCOPES] : PRINT_SCOPES;
+const printScope = () => printScopes().some(([k]) => k === S.agg.pr) ? S.agg.pr : checklist() ? 'ck' : 'diff';
 /* 本社倉庫の品目か: 本社倉庫の帳簿が0以下で、だれも数えておらず(0の登録だけ)、ほかの倉庫(直送・(なし)など)にプラスの在庫がある品目は
    「本社倉庫の品目ではない」(例: 本社 −18・直送 +20 の直送品。本社のマイナスは直送品を本社から出荷した記録のずれ) */
-const otherWhOnly = r => r.inBook && r.book <= 0 && !r.raw && !adjOf()[r.code] && r.othPos > 0;
+const otherWhOnly = r => r.inBook && r.book <= 0 && !r.n && !r.raw && !adjOf()[r.code] && r.othPos > 0;   // v3.16: 0 と登録した品目(n>0)は外さない
+// v3.18 集計の行のうち本社倉庫の品目(差異リスト・集計の一覧・要対応・再修正に使う)。取り込み(集計・GEN取込)は全件のまま
+const honRows = () => { const R = S.agg.result; return R ? R.rows.filter(r => !otherWhOnly(r)) : []; };
+const othRows = () => { const R = S.agg.result; return R ? R.rows.filter(otherWhOnly) : []; };
 function printRows(scope = printScope()) {
   const R = S.agg.result; if (!R) return [];
+  // v3.18: チェックリストの品目も、ほかの倉庫にだけ在庫がある品目(だれも数えていない)は出さない(差異リストは本社倉庫の品目だけ)。Excel で非表示の行は前のとおり出さない
+  if (scope === 'ck' || scope === 'ckdiff') { const rows = checkRows().filter(r => !otherWhOnly(r)); return scope === 'ck' ? rows : rows.filter(isDiffRow); }
   const rows = scope === 'diff' ? diffRows() : R.rows.filter(r => scope === 'all' || r.st === '差異なし').sort((a, b) => a.code.localeCompare(b.code));
   return rows.filter(r => !otherWhOnly(r));
 }
+/* v3.14 印刷の書式 = 棚卸用紙の「チェックリスト」シートと同じ 5列(品目コード | 品目名 | 規格 * | 棚卸数 | 棚卸備考)・A4縦。
+   棚卸数 = GEN取込に出す数(数え直した品目は数え直し後の数)。棚卸備考 = 数え直しのメモ(なければ空欄。紙に書き込む欄)。
+   右上に印刷日、左上に棚卸回と印刷した範囲、下にページ/総ページ(Edge・Chrome のページ余白の機能) */
+const CK_HEAD = ['品目コード', '品目名', '規格 *', '棚卸数', '棚卸備考'];
+// v3.16: 棚卸備考 = 数え直しのメモ+チェックリスト(Excel)の棚卸備考の文(例「※ﾎﾜｲﾄﾎﾞｰﾄﾞにて在庫管理」)
+const ckNoteMap = () => new Map(ckItems().filter(x => x.note).map(x => [x.code, x.note]));
+const ckLine = (r, nm = ckNoteMap()) => [r.code, r.name, r.spec, r.qty, [adjOf()[r.code]?.reason || '', r.ckNote ?? nm.get(r.code) ?? ''].filter(s => String(s).trim()).join('　')];
+const printTitle = scope => scope.startsWith('ck') ? '棚卸チェックリスト' : scope === 'diff' ? '差異リスト' : scope === 'same' ? '差異なしリスト' : '棚卸リスト(全件)';
 function printDiff() {
-  const scope = printScope(), label = PRINT_SCOPES.find(([k]) => k === scope)[1], byLoc = !!S.agg.result?.byLoc;
+  const scope = printScope(), label = printScopes().find(([k]) => k === scope)[1];
   const rows = printRows(scope); if (!rows.length) return toast(`印刷する品目がありません(${label})`);
-  const title = scope === 'diff' ? '差異リスト(数え直し用)' : scope === 'same' ? '差異なしリスト' : '棚卸リスト(全件)';
-  const whNote = byLoc ? '倉庫: 本社倉庫の品目だけ(帳簿は本社倉庫の理論在庫数。直送・経費倉庫などほかの倉庫の在庫は入れていません)。'
-    : '<b>倉庫: 在庫リストに倉庫(ロケーション)の区別がないため、帳簿は全倉庫の合計です。</b>';
-  const how = scope === 'diff' ? '倉庫で数え直して「数え直した数」に書き、アプリの集計画面「4 数え直した数を入れる」に入れます(同じ順番で並んでいます)。数え直して同じだった品目も、数を書いて入れます。'
-    : '差異なしの品目を数え直して数が違った時は、アプリの集計画面「4」の「差異リストにない品目を直す」で品目を探して入れます。';
-  const tr = rows.map((r, i) => `<tr><td>${i + 1}</td><td>${esc(r.code)}</td><td>${esc(r.name)}</td><td>${esc(r.spec)}</td><td>${esc(r.unit)}</td><td>${esc(stLabel(r.st))}</td><td class="n">${fmtN(r.book)}</td><td class="n">${fmtN(firstQty(r))}</td><td class="n">${fmtN(rnd(firstQty(r) - r.book))}</td><td>${esc(r.loc)}</td><td class="w"></td><td class="w2"></td></tr>`).join('');
-  const html = `<!doctype html><html lang="ja"><head><meta charset="utf-8"><title>${title} ${esc(S.session)}</title><style>body{font-family:"BIZ UDPGothic","Yu Gothic UI",sans-serif;margin:0}h1{font-size:16pt;margin:0 0 4px}p{margin:0 0 8px;font-size:10pt}table{border-collapse:collapse;width:100%;font-size:10pt}th,td{border:1px solid #555;padding:5px}th{background:#eee;white-space:nowrap}td.n{text-align:right}td.w{width:24mm}td.w2{width:30mm}tr{page-break-inside:avoid}thead{display:table-header-group}@page{size:A4 landscape;margin:9mm}</style></head><body>
-    <h1>${title} 棚卸回 ${esc(S.session)}</h1><p>印刷 ${fmtT(nowIso())}・<b>${esc(label)}</b>・${rows.length}品目・品目コード順。${whNote}${how}</p>
-    <table><thead><tr><th>No</th><th>品目コード</th><th>品目名</th><th>規格</th><th>単位</th><th>状態</th><th>帳簿</th><th>集計</th><th>差</th><th>置き場</th><th>数え直した数</th><th>メモ</th></tr></thead><tbody>${tr}</tbody></table></body></html>`;
+  const title = printTitle(scope), nm = ckNoteMap();
+  const d = new Date(), today = `${d.getFullYear()}/${d.getMonth() + 1}/${d.getDate()}`, cssStr = s => String(s).replace(/["\\\n]/g, ' ');
+  // v3.16: 棚卸用紙の「チェックリスト」シートの印刷と同じ見た目(ＭＳ 明朝 11pt を 90% 縮小 ≒ 10pt・見出しは水色・行の高さ 21.95pt×90%・
+  //        左上に「棚卸チェックリスト」Meiryo UI 14pt・右上に日付・下にページ/総ページ)。チェックリストの範囲は Excel の空行(区切り)も同じ位置に出す
+  const gapTr = '<tr class="gap"><td></td><td></td><td></td><td></td><td></td></tr>';
+  const tr = rows.map(r => { const [c, n, sp, q, memo] = ckLine(r, nm); return (scope === 'ck' ? gapTr.repeat(r.ckGap || 0) : '') + `<tr><td>${esc(c)}</td><td>${esc(n)}</td><td>${esc(sp)}</td><td class="n">${esc(String(q ?? ''))}</td><td class="memo">${esc(memo)}</td></tr>`; }).join('');   // 棚卸数は Excel(標準の書式)と同じく桁区切りなし
+  const html = `<!doctype html><html lang="ja"><head><meta charset="utf-8"><title>${title} ${esc(S.session)}</title><style>
+    body{font-family:"ＭＳ 明朝","MS Mincho","ＭＳ Ｐ明朝",serif;margin:0}
+    table{border-collapse:collapse;width:100%;font-size:10pt;table-layout:fixed}
+    th,td{border:1px solid #000;padding:0 3px;height:19.8pt;vertical-align:middle;white-space:normal;word-break:break-all;line-height:1.25}
+    th{font-weight:normal;text-align:center;background:#DCE6F2;word-break:keep-all;white-space:nowrap;overflow:hidden}td.n{text-align:right}td.memo{white-space:pre-wrap}
+    tr{page-break-inside:avoid}thead{display:table-header-group}
+    @page{size:A4 portrait;margin:20mm 8mm 15mm 8mm;
+      @top-left{content:"　　${cssStr(title)}";font-family:"Meiryo UI","メイリオ",sans-serif;font-size:14pt;vertical-align:bottom;padding-bottom:3mm}
+      @top-right{content:"${today}";font-family:"ＭＳ 明朝","MS Mincho",serif;font-size:10pt;vertical-align:bottom;padding-bottom:3mm}
+      @bottom-left{content:"${cssStr(`棚卸回 ${S.session}・${label}・${rows.length}品目`)}";font-size:7pt;color:#777}
+      @bottom-center{content:counter(page) "/" counter(pages);font-family:"ＭＳ 明朝","MS Mincho",serif;font-size:10pt}}
+  </style></head><body>
+    <table><colgroup><col style="width:9.5%"><col style="width:24%"><col style="width:16%"><col style="width:12.5%"><col style="width:38%"></colgroup>
+    <thead><tr>${CK_HEAD.map(h => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${tr}</tbody></table></body></html>`;
   const w = window.open('', '_blank');
-  if (!w) { blobDownload(`${title.replace(/[()]/g, '_').replace(/_$/, '')}_${fileSafe(S.session)}.csv`, csv(['No', '品目コード', '品目名', '規格', '単位', '状態', '帳簿', '集計', '差', '置き場', '数え直した数', 'メモ'], rows.map((r, i) => [i + 1, r.code, r.name, r.spec, r.unit, stLabel(r.st), r.book, firstQty(r), rnd(firstQty(r) - r.book), r.loc, '', '']))); return toast('印刷の画面を開けなかったので、CSV でダウンロードしました(Excel で開いて印刷)', 5000); }
+  if (!w) { checklistCsv(); return toast('印刷の画面を開けなかったので、CSV でダウンロードしました(Excel で開いて印刷)', 5000); }
   w.document.write(html); w.document.close(); setTimeout(() => { try { w.focus(); w.print(); } catch (e) {} }, 300);
+}
+// 同じ5列の CSV(Excel で開いて、そのまま回覧・印刷できる)
+function checklistCsv() {
+  const scope = printScope(), rows = printRows(scope); if (!rows.length) return toast('出力する品目がありません');
+  const title = scope.startsWith('ck') ? 'チェックリスト' : scope === 'diff' ? '差異リスト' : scope === 'same' ? '差異なしリスト' : '棚卸リスト_全件', nm = ckNoteMap();
+  const lines = []; for (const r of rows) { if (scope === 'ck') for (let i = 0; i < (r.ckGap || 0); i++) lines.push(['', '', '', '', '']); lines.push(ckLine(r, nm)); }   // v3.16: 空行(区切り)も Excel と同じ位置に
+  blobDownload(`${title}_${fileSafe(S.session)}_${stamp()}.csv`, csv(CK_HEAD, lines));
 }
 /* 数え直した数を保存する(空欄 = 数え直しなし = 集計の数のまま) */
 function setRecount(code, v, memo) {
@@ -11179,13 +11520,116 @@ function setRecount(code, v, memo) {
   }
   saveAdj(adj); reRunAgg(); return true;
 }
+/* v3.14 「4 数え直した数を入れる」の表
+   対象 = 差異リストの品目(diffRows)+ チェックリストの品目 + 数え直しの数を入れた品目
+   状態(rf): need=差がある(未解決)/ todo=まだ入れていない差異 / done=数え直しを入れた / same=差異なし / all=すべて
+   範囲(rr): all / ck=チェックリストの品目 / other=チェックリストにない品目。並べ替え(rs): ck=チェックリストの順 / code=品目コード順 / diff=差の大きい順(集計の差。入れても動かない)
+   検索(rq): 品目コード・品名・規格(全角/半角・ひらがな/カタカナの違いを無視、空白で区切ると全部を含む) */
+const RC_F = [['need', '差がある(未解決)'], ['todo', '差異あり・まだ入れていない'], ['done', '数え直しを入れた'], ['same', '差異なし'], ['all', 'すべて']];
+const RC_R = [['all', 'すべての品目'], ['ck', 'チェックリストの品目'], ['other', 'チェックリストにない品目']];
+const RC_S = [['ck', 'チェックリストの順'], ['code', '品目コード順'], ['name', '品名・規格の順'], ['diff', '差の大きい順']];
+// v3.16 品名と規格を並べた文字(同じ品名で規格だけ違う品目を見分ける。並べ替え・検索に使う)
+const nameSpec = r => [r.name, r.spec].filter(s => String(s ?? '').trim()).join(' ');
+const jaCmp = new Intl.Collator('ja', { numeric: true, sensitivity: 'base' }).compare;
+function rcBase() {
+  const R = S.agg.result; if (!R) return [];
+  const map = new Map();
+  for (const r of checkRows()) map.set(r.code, r);
+  for (const r of diffRows()) if (!map.has(r.code)) map.set(r.code, r);
+  for (const c of Object.keys(adjOf())) if (!map.has(c)) { const r = R.rows.find(x => x.code === c); if (r) map.set(c, r); }
+  for (const r of othRows()) if (!map.has(r.code)) map.set(r.code, r);   // v3.18 ほかの倉庫にだけ在庫がある品目(「倉庫」の絞り込みで出す。既定では出さない)
+  return [...map.values()];
+}
+const RC_W = [['hon', '本社倉庫の品目'], ['oth', 'ほかの倉庫にだけ在庫がある品目'], ['all', 'すべての倉庫']];
+const rcResolved = r => r.st === '差異なし' || r.st === '修正済';
+/* v3.17 表の絞り込みの行(fi=数え直した数: empty 未入力 / in 入力済み、fd=差: ne 差あり / eq 差なし / p プラス / m マイナス)と、よく使う絞り込みのボタン [キー, 名前, 状態 rf, 数え直した数 fi] */
+const RC_FI = [['', 'すべて'], ['empty', '未入力'], ['in', '入力済み']];
+const RC_FD = [['', 'すべて'], ['ne', '差あり'], ['eq', '差なし'], ['p', 'プラス'], ['m', 'マイナス']];
+const RC_QUICK = [['todo', '差があって未入力', 'todo', ''], ['need', '差がある', 'need', ''], ['empty', '未入力', 'all', 'empty'], ['done', '入力済み', 'done', ''], ['all', 'すべて', 'all', '']];
+const rcWhOk = r => { const w = S.agg.rw || 'hon'; return w === 'all' || (w === 'oth') === otherWhOnly(r); };   // v3.18 倉庫
+const rcRangeOk = r => !(S.agg.rr === 'ck' && r.ck == null) && !(S.agg.rr === 'other' && r.ck != null) && rcWhOk(r);
+function rcStOk(r, f, fi, adj) {   // 状態(rf)と数え直した数(fi)の条件
+  if (f === 'need' && rcResolved(r)) return false;
+  if (f === 'todo' && (rcResolved(r) || adj[r.code])) return false;
+  if (f === 'done' && !adj[r.code]) return false;
+  if (f === 'same' && r.st !== '差異なし') return false;
+  if (fi === 'empty' && adj[r.code]) return false;
+  if (fi === 'in' && !adj[r.code]) return false;
+  return true;
+}
+// 文字の絞り込み: 全角/半角・ひらがな/カタカナの違いを無視、空白で区切ると全部を含む
+const rcHas = (hay, q) => { const w = String(q || '').split(/[\s　]+/).map(norm).filter(Boolean); return !w.length || w.every(x => hay.includes(x)); };
+function rcMatch(r) {
+  const A = S.agg, adj = adjOf();
+  if (A.keep.has(r.code)) return true;   // 入力した行は、絞り込みを変えるまで残す
+  if (!rcRangeOk(r) || !rcStOk(r, A.rf, A.fi, adj)) return false;
+  const d = rnd(r.diff || 0);
+  if ((A.fd === 'ne' && d === 0) || (A.fd === 'eq' && d !== 0) || (A.fd === 'p' && !(d > 0)) || (A.fd === 'm' && !(d < 0))) return false;
+  if (!rcHas(norm(r.code) + ' ' + norm(nameSpec(r)) + ' ' + norm(r.ckNote || ''), A.rq)) return false;
+  if (!rcHas(norm(r.code), A.fc)) return false;
+  if (!rcHas(norm(nameSpec(r)), A.fn)) return false;
+  if (!rcHas(norm((adj[r.code]?.reason || '') + ' ' + (r.ckNote || '')), A.fm)) return false;
+  return true;
+}
+const rcFiltered = () => { const A = S.agg; return !!(A.rq || A.fc || A.fn || A.fm || A.fi || A.fd || A.rf !== 'need' || A.rr !== 'all' || (A.rw || 'hon') !== 'hon'); };
+function rcList() {
+  const A = S.agg, ix = ckIndex(), base = rcBase().map(r => (r.ck != null || !ix.has(r.code) ? r : { ...r, ck: ix.get(r.code) }));
+  const out = base.filter(rcMatch), d0 = r => Math.abs(rnd(firstQty(r) - r.book));
+  const byCode = (a, b) => a.code.localeCompare(b.code);
+  out.sort(A.rs === 'diff' ? (a, b) => d0(b) - d0(a) || byCode(a, b) : A.rs === 'code' ? byCode : A.rs === 'name' ? (a, b) => jaCmp(nameSpec(a), nameSpec(b)) || byCode(a, b)
+    : (a, b) => (a.ck ?? 1e9) - (b.ck ?? 1e9) || byCode(a, b));
+  return { rows: out, all: base };
+}
+const rcPill = r => `<span class="pill ${({ '差異なし': 'ok', '修正済': 'ok', '差異あり': 'bad', '修正済・差異あり': 'warn', '帳簿なし': 'bad', '未カウント': 'warn' })[r.st] || ''}">${esc(stLabel(r.st))}</span>`;
+function rcCountHtml(rows, all) {
+  const adj = adjOf(); all = all.filter(rcWhOk); const nIn = all.filter(r => adj[r.code]).length;   // v3.18 対象は選んだ倉庫の品目
+  return `表示 <b>${rows.length}</b> 品目 / 対象 ${all.length} 品目・数え直しを入れた ${nIn} 品目${rows.length > 400 ? '(先頭の400品目だけ表示。絞り込んでください)' : ''}`
+    + (rcFiltered() ? ' <button class="btn sm" data-act="rcReset">絞り込みを元に戻す</button>' : '');
+}
+// v3.17 見出しのすぐ下の絞り込みの行(列の並びは入力シートのまま。帳簿在庫・実在庫の欄は色だけ)
+function rcFltRow() {
+  const A = S.agg, inp = (id, v, ph, lab) => `<input type="text" id="${id}" class="rcf${v ? ' on' : ''}" value="${esc(v || '')}" placeholder="${ph}" autocomplete="off" enterkeyhint="search" aria-label="${lab}">`,
+    sel = (id, v, opts, lab) => `<select id="${id}" class="${v ? 'on' : ''}" aria-label="${lab}">${opts.map(([k, l]) => `<option value="${k}" ${v === k ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select>`;
+  return `<tr class="flt"><th class="cd">${inp('rcfC', A.fc, 'コードで絞る', 'コードで絞り込む')}</th><th class="nm">${inp('rcfN', A.fn, '品名・規格で絞る(例 ｷｬｽｺﾝ 25kg)', '品名・規格で絞り込む')}</th><th class="bk"></th><th class="rl"></th>`
+    + `<th class="in">${sel('rcfI', A.fi, RC_FI, '数え直した数で絞り込む')}</th><th>${inp('rcfM', A.fm, '備考で絞る', '棚卸備考で絞り込む')}</th><th>${sel('rcfD', A.fd, RC_FD, '差で絞り込む')}</th></tr>`;
+}
+// v3.17 よく使う絞り込みのボタン(件数は範囲だけを効かせた数)
+function rcQuickHtml() {
+  const A = S.agg, adj = adjOf(), base = rcList().all.filter(rcRangeOk);
+  return `<div class="chips" role="group" aria-label="よく使う絞り込み">${RC_QUICK.map(([k, l, f, fi]) => `<button class="chip" data-act="rcQuick" data-k="${k}" aria-pressed="${A.rf === f && (A.fi || '') === fi}">${esc(l)}<span class="k">${base.filter(r => rcStOk(r, f, fi, adj)).length}</span></button>`).join('')}</div>`;
+}
+// v3.17 文字の絞り込みを打った時: 件数と表の中身だけ描き直す(打っている欄のフォーカスを残す)
+function rcRefresh() {
+  const { rows, all } = rcList(), c = $('#rcCount'), b = $('#rcBody');
+  if (!c || !b) { const el = $('#rcWrap'); if (el) el.innerHTML = rcTableHtml(); return; }
+  c.innerHTML = rcCountHtml(rows, all); b.innerHTML = rcBodyHtml(rows);
+}
+function rcTableHtml() {
+  const { rows, all } = rcList();
+  if (!all.length) return `<p class="small" style="color:var(--good)">差異のある品目はありません。</p>`;
+  // v3.16: 棚卸用紙の入力シートと同じ並び「コード | 品名 | 帳簿在庫 | 実在庫」+ 数え直した数 | 棚卸備考 | 差。品名の2行目に規格(品名だけでは見分けられない品目があるため)。
+  //        実在庫 = 提出する数(数え直しを入れたらその数。下に集計の数)。差 = 実在庫 − 帳簿在庫
+  // v3.17: 見出しの下に絞り込みの行。条件に合う品目がない時も表(絞り込みの行)は残す
+  return `<p class="small" id="rcCount" style="margin:6px 0">${rcCountHtml(rows, all)}</p><div class="xlwrap"><table class="xl rc"><thead><tr><th class="cd">コード</th><th class="nm">品名</th><th class="bk">帳簿在庫</th><th class="rl">実在庫</th><th class="in">数え直した数</th><th>棚卸備考</th><th>差</th></tr>${rcFltRow()}</thead><tbody id="rcBody">${rcBodyHtml(rows)}</tbody></table></div>`;
+}
+function rcBodyHtml(rows) {
+  const adj = adjOf();
+  if (!rows.length) return `<tr><td colspan="7" class="none">条件に合う品目はありません。絞り込みの条件を変えてください。</td></tr>`;
+  return rows.slice(0, 400).map((r, i) => { const a = adj[r.code], dd = r.diff; return `<tr>
+      <td class="cd">${esc(r.code)}<span class="sub">${i + 1}${r.ck != null ? `・<span title="チェックリストの${r.ck}番目">C${r.ck}</span>` : ''}</span>${rcPill(r)}</td>
+      <td class="nm">${esc(r.name)}${r.spec ? `<span class="sp">(${esc(r.spec)})</span>` : ''}${r.ckNote ? `<span class="sub">${esc(r.ckNote.trim())}</span>` : ''}</td>
+      <td class="num bk">${fmtN(r.book)}${otherWhOnly(r) && r.oth ? `<span class="sub wh">${esc(r.oth)}</span>` : ''}</td><td class="num rl">${fmtN(r.qty)}${a ? `<span class="sub">集計 ${fmtN(firstQty(r))}</span>` : ''}</td>
+      <td class="in"><input type="text" inputmode="decimal" class="rcq" id="rcq_${i}" data-i="${i}" data-code="${esc(r.code)}" value="${a ? esc(String(a.qty)) : ''}" placeholder="空欄=集計" autocomplete="off" aria-label="${esc(r.code)} 数え直した数"></td>
+      <td><input type="text" class="rcm" id="rcm_${i}" data-code="${esc(r.code)}" value="${esc(a?.reason || '')}" autocomplete="off" aria-label="${esc(r.code)} 棚卸備考"></td>
+      <td class="num" style="color:${dd === 0 ? 'var(--good)' : 'var(--bad)'}">${(dd > 0 ? '+' : '') + fmtN(dd)}</td></tr>`; }).join('');
+}
 /* 差異リストにない品目も直せるように: 品目コード・品名で探す */
 function aggQhit() {
   const q = String(S.agg.q || '').trim(); if (!q) return '';
-  const R = S.agg.result, inList = new Set(diffRows().map(r => r.code)), m = master();
+  const R = S.agg.result, inList = new Set(rcBase().map(r => r.code)), m = master();
   const cand = fuzzyFind(q, Object.values(m).filter(isTarget), 8).filter(it => !inList.has(it.Title));
   if (!cand.length) return `<p class="muted small">「${esc(q)}」に当たる品目がありません(差異リストにある品目は上の表で入れます)</p>`;
-  return `<div class="list">${cand.map(it => { const r = R?.rows.find(x => x.code === it.Title); return `<div class="item" style="cursor:default"><div class="main"><div><span class="c">${esc(it.Title)}</span></div><div class="small">${esc(it.ItemName)}</div><div class="muted small">集計 ${fmtN(r ? r.qty : 0)}・帳簿 ${fmtN(r ? r.book : 0)}</div></div>
+  return `<div class="list">${cand.map(it => { const r = R?.rows.find(x => x.code === it.Title); return `<div class="item" style="cursor:default"><div class="main"><div><span class="c">${esc(it.Title)}</span></div><div class="small">${esc(it.ItemName)}${it.Spec ? `　<span class="muted">${esc(it.Spec)}</span>` : ''}</div><div class="muted small">集計 ${fmtN(r ? r.qty : 0)}・帳簿 ${fmtN(r ? r.book : 0)}</div></div>
     <button class="btn sm" data-act="rcAddItem" data-code="${esc(it.Title)}">数え直しに入れる</button></div>`; }).join('')}</div>`;
 }
 /* GEN取込CSV と 修正記録 を作る(Excel を通さない) */
@@ -11195,8 +11639,8 @@ async function exportGenFinal() {
   if (!rows.length) return toast('出力できる品目がありません');
   const st = stamp(), ses = fileSafe(S.session), adj = adjOf(), byCode = new Map(R.rows.map(r => [r.code, r])), m = master();
   const files = [genFile(`GEN取込_${ses}_${st}.csv`, csv(GEN_HEAD, rows.map(r => [d, r.code, loc, '', r.qty])))];
-  const rec = Object.entries(adj).sort((a, b) => a[0].localeCompare(b[0])).map(([c, a]) => { const r = byCode.get(c), base = r ? firstQty(r) : (a.base ?? ''); return [c, r?.name || m[c]?.ItemName || '', r?.unit || '', r ? r.book : '', base, a.qty, base !== '' ? rnd(a.qty - base) : '', r ? rnd(a.qty - r.book) : '', a.reason || '', a.by || '', fmtT(a.at)]; });
-  if (rec.length) files.push({ name: `修正記録_${ses}_${st}.csv`, text: csv(['品目コード', '品目名', '単位', '帳簿', '集計の数', '数え直した数', '直した差', '帳簿との差', 'メモ', '入力者', '入力日時'], rec) });
+  const rec = Object.entries(adj).sort((a, b) => a[0].localeCompare(b[0])).map(([c, a]) => { const r = byCode.get(c), base = r ? firstQty(r) : (a.base ?? ''); return [c, r?.name || m[c]?.ItemName || '', r?.spec || m[c]?.Spec || '', r?.unit || '', r ? r.book : '', base, a.qty, base !== '' ? rnd(a.qty - base) : '', r ? rnd(a.qty - r.book) : '', a.reason || '', a.by || '', fmtT(a.at)]; });
+  if (rec.length) files.push({ name: `修正記録_${ses}_${st}.csv`, text: csv(['品目コード', '品目名', '規格', '単位', '帳簿', '集計の数', '数え直した数', '直した差', '帳簿との差', 'メモ', '入力者', '入力日時'], rec) });
   await shareFilesOrDownload(files);
   S.agg.done = { gen: files[0].name, rec: rec.length ? files[1].name : '', n: rows.length, nRec: rec.length, excluded: excluded.length };
   render();
@@ -11239,6 +11683,8 @@ function notices() {
   else if (S.session && !normSession(S.session)) out.push(`棚卸回「${esc(S.session)}」は古い形式です。棚卸セットを読み込み直してください。`);
   if (rcReq() && !S.rcMode && rcLeft()) out.push(`再修正の依頼が届いています(残り ${rcLeft()}品目)。<button class="btn sm" data-go="recount">再修正を開く</button>`);
   if (!masterCount() || !S.session || !savedBook()) out.push(`<b>棚卸セットが入っていません。</b>管理者がサイボウズで配った「棚卸セット_….csv」を読み込んでください。<button class="btn sm primary" data-act="setIn">棚卸セットを読み込む</button>`);
+  else if (LS.get('f_zk_use', false) && !zaiko()) out.push(`製品在庫帳が入っていません(管理者が棚卸の当日に配ります)。読み込むと、品目ごとの在庫帳の数が出ます。<button class="btn sm" data-act="zkLoad">製品在庫帳を読み込む</button>`);   // v3.15
+  else if (zaiko() && zaiko().ym !== zDate().slice(0, 7)) out.push(`読み込んだ製品在庫帳は ${+zaiko().ym.slice(5)}月の分です(棚卸日 ${esc(mdOf(zDate()))})。<button class="btn sm" data-act="zkLoad">読み込み直す</button>`);
   const u = unexported();
   if (u.length) {
     const oldest = u.map(e => e.ScannedAt).sort()[0], h = (Date.now() - new Date(oldest)) / 36e5;
@@ -11248,7 +11694,7 @@ function notices() {
 }
 function tabs() {
   const t = [['scan', '読取', ICON.scan], ['history', '履歴', ICON.hist], ['export', '書き出し', ICON.out, unexported().length], ...(rcReq() ? [['recount', '再修正', ICON.rc, rcLeft()]] : []), ['master', 'マスタ', ICON.mst], ['setting', '設定', ICON.set]];
-  const cur = { masterEdit: 'master', masterImport: 'master', agg: 'setting', book: 'setting', tools: 'setting', guide: 'setting', todo: 'scan' }[S.screen] || S.screen;
+  const cur = { masterEdit: 'master', masterImport: 'master', agg: 'setting', book: 'setting', tools: 'setting', zmap: 'setting', guide: 'setting', todo: 'scan' }[S.screen] || S.screen;
   return `<nav class="tabs" aria-label="画面"><div class="in">${t.map(([k, l, ic, b]) => `<button data-go="${k}" ${cur === k ? 'aria-current="page"' : ''}>${ic}${b ? `<span class="badge">${b}</span>` : ''}<span>${l}</span></button>`).join('')}</div></nav>`;
 }
 /* v3.12 数量の欄+電卓。電卓は開いた時の品目の間だけ出す(読み直したら閉じる) */
@@ -11288,6 +11734,14 @@ function scrScan() {
   const mine = !code ? [] : rc ? rcRows(code, rc.round) : sessionLog().filter(e => e.ItemCode === code);
   const sum = rnd(mine.reduce((s, e) => s + e.Qty, 0));
   const locs = [...new Set(log().map(e => e.Location).filter(Boolean))].slice(-20);
+  // v3.15 この端末で数えた合計(履歴から。取り消した登録は除く)と、製品在庫帳の棚卸日の在庫
+  const cs = it && !rc ? countedSum(mine).get(code) : null, zi = it && !rc ? zFor(code) : null, U = esc(it?.Unit || '');
+  const zdiff = zi && !zi.none && !zi.err && zi.q != null ? rnd((cs?.qty || 0) - zi.q) : null;
+  const cntBox = it && !rc ? `<div class="cnt" id="cntBox">
+      <div><span>この端末で数えた合計</span><b>${fmtN(cs?.qty || 0)}</b> ${U}<span>${cs?.n || 0}件</span></div>
+      ${zi && !zi.none ? `<div><span>在庫帳(製造部)${esc(mdOf(zi.date))}${zi.src === 'month' ? ' 月末' : ''}</span>${zText(it, zi)}</div>
+      ${zdiff != null ? `<div><span>差(数えた − 在庫帳)</span><b class="${zdiff ? 'bad' : 'good'}">${zdiff > 0 ? '+' : ''}${fmtN(zdiff)}</b>${zdiff ? '' : '<span>一致</span>'}</div>` : ''}` : ''}
+    </div>${zi && zi.none ? '<p class="muted small" style="margin:4px 0 0">製品在庫帳: この品目に当たる品名はありません</p>' : ''}` : '';
   let cls = 'tag', body;
   if (!code) { cls += ' empty'; body = `<div class="code">QRを読む</div><div class="sub">${rcm ? '再修正の対象の品目を読んでください' : 'カメラで読むか、品目コードを入力してください'}</div>`; }
   else if (unknown) { cls += ' unknown'; body = `<div class="code">${esc(code)}</div><span class="flag ng">マスタにない品物(または棚卸対象外)</span><div class="sub" style="margin-top:8px">コードを確かめてください。合っていれば、下に品名などのメモと数を入れて「マスタ外として記録」できます(管理者が確認します)。</div>`; }
@@ -11299,6 +11753,7 @@ function scrScan() {
   return bar(S.session || '棚卸回が未設定') + `<main>
     ${notices()}
     <div class="${cls}">${body}</div>
+    ${cntBox}
     <div class="row" style="margin-top:12px">
       <button class="btn primary big" data-act="camOpen" style="flex:1.2">カメラで読む</button>
       <input type="text" id="codeIn" placeholder="品目コード または 品名で探す" value="${esc(S.codeQuery || S.code)}" autocapitalize="off" autocomplete="off" enterkeyhint="search" aria-label="品目コード または 品名">
@@ -11318,22 +11773,40 @@ function scrScan() {
     <button class="btn primary big block" style="margin-top:16px" data-act="register" ${(rc && !rcm) || (!rc && rcm) ? 'disabled' : ''}>${rc ? '再修正として登録' : '登録'}</button>
     ${rc ? `<div class="ref">この品目の再修正の合計(第${rc.round}回) <b>${fmtN(sum)}</b> ${esc(it.Unit || '')} <span class="muted">(${mine.length}件)</span><br>
       <span class="muted small"><b>本社倉庫内のこの品目を全部数え直して</b>登録します。置き場ごとに分けて何回登録しても合計されます。見つからなければ 0 で登録します。${rc.locs ? `前回の置き場(参考): ${esc(rc.locs)}` : ''}</span></div>`
-    : `<div class="ref">参考: この端末でのこの品目の合計 <b>${fmtN(sum)}</b> ${esc(it.Unit || '')} <span class="muted">(${mine.filter(e => e.EntryType === 'count').length}件)</span><br>
-      <span class="muted small">同じ製品を何回登録しても大丈夫です。全員分の合計は、管理者がこのアプリの「集計」画面で行います。</span></div>`}` : ''}
+    : `<div class="ref"><span class="muted small">同じ製品を何回登録しても大丈夫です。上の「この端末で数えた合計」は<strong>この端末の登録</strong>の合計(取り消した分は除く)で、ほかの人が数えた分は入りません。全員分の合計は、管理者がこのアプリの「集計」画面で行います。品目ごとの合計の一覧は「履歴」→「品目ごとの合計」。${zi && !zi.none ? '在庫帳の数は製造部の製品在庫帳の棚卸日の在庫(参考)です。' : ''}</span></div>`}` : ''}
   </main>`;
+}
+/* v3.15 履歴 →「品目ごとの合計」: この端末で数えた品目ごとの合計(取り消した登録は除く)。品目数・登録件数・単位ごとの総数も出す。
+   製品在庫帳を読み込んでいれば、在庫帳の棚卸日の在庫と差も出す。品目を押すと数える画面へ */
+function histSumHtml() {
+  const m = master(), all = [...countedSum().values()].sort((a, b) => a.code.localeCompare(b.code)), q = String(S.histQ || '').trim();
+  const list = q ? fuzzyFind(q, all.map(o => ({ ...o, Title: o.code, ItemName: m[o.code]?.ItemName || o.name, Spec: m[o.code]?.Spec || '' })), all.length) : all;
+  const units = new Map(); for (const o of all) { const u = m[o.code]?.Unit || '(単位なし)'; units.set(u, rnd((units.get(u) || 0) + o.qty)); }
+  const zk = !!zaiko();
+  return `<div class="kv" style="margin-top:4px"><div><span>数えた品目</span><b>${all.length}</b></div><div><span>登録(取消を除く)</span><b>${all.reduce((s, o) => s + o.n, 0)}</b></div><div><span>総数(単位ごと)</span><span class="small" style="color:var(--ink)">${[...units].map(([u, n]) => `${esc(u)} <b style="font-size:18px">${fmtN(n)}</b>`).join('<br>') || '—'}</span></div></div>
+    <div class="field"><input type="text" id="histQ" placeholder="コード・品名で絞り込み(ひらがな可)" value="${esc(S.histQ || '')}" aria-label="絞り込み" autocomplete="off"></div>
+    ${list.length ? `<div class="list">${list.slice(0, 400).map(o => { const it = m[o.code], zi = zk && it ? zFor(o.code) : null, d = zi && !zi.none && !zi.err && zi.q != null ? rnd(o.qty - zi.q) : null;
+      return `<button class="item" data-tpick="${esc(o.code)}"><div class="main"><div><span class="c">${esc(o.code)}</span>${Object.keys(o.rc).length ? ` <span class="pill warn">再修正 ${Object.entries(o.rc).map(([r, v]) => `第${r}回 ${fmtN(v)}`).join('・')}</span>` : ''}</div>
+        <div class="small">${esc(it?.ItemName || o.name)}</div><div class="muted small">${esc(it?.Spec || '')} ・${o.n}件${o.locs.size ? '・' + esc([...o.locs].join('、')) : ''}・最後 ${fmtT(o.last)}</div>
+        ${zi && !zi.none ? `<div class="small">在庫帳 ${esc(mdOf(zi.date))}: ${zi.err ? `<span style="color:var(--bad)">${esc(zi.err)}</span>` : `${fmtN(zi.q)}${d != null ? `・差 <b style="color:var(${d ? '--bad' : '--good'})">${d > 0 ? '+' : ''}${fmtN(d)}</b>` : ''}`}</div>` : ''}</div>
+        <div class="n">${fmtN(o.qty)} ${esc(it?.Unit || '')}</div></button>`; }).join('')}</div>${list.length > 400 ? `<p class="muted small">ほか ${list.length - 400}品目(絞り込んでください)</p>` : ''}`
+    : `<p class="muted">${all.length ? '該当する品目はありません。' : 'まだ登録はありません。'}</p>`}
+    <p class="muted small">この端末で登録した数の合計です(ほかの人が数えた分は入りません)。取り消した登録は除いています。品目を押すと、その品目を数える画面になります。${zk ? '在庫帳 = 製造部の製品在庫帳の棚卸日の在庫(参考)、差 = 数えた合計 − 在庫帳。' : ''}</p>`;
 }
 function scrHistory() {
   const rows = sessionLog().slice().reverse(), voided = new Set(log().filter(e => e.EntryType === 'void').map(e => e.Note.replace('取消:', '')));
-  const at = S.exportInfo?.at || '';
+  const at = S.exportInfo?.at || '', hv = S.histView || 'list';
   return bar('この端末の登録履歴') + `<main>
+    <div class="chips" role="group" aria-label="表示"><button class="chip" data-hv="list" aria-pressed="${hv === 'list'}">明細<span class="k">${rows.length}</span></button><button class="chip" data-hv="sum" aria-pressed="${hv === 'sum'}">品目ごとの合計<span class="k">${countedSum().size}</span></button></div>
+    ${hv === 'sum' ? histSumHtml() : `
     <p class="muted">${esc(S.session)} で、この端末から登録した明細です。取消はマイナスの行として記録され、CSVにも入ります。</p>
     ${rows.length ? `<div class="list">${rows.map(e => { const v = e.EntryType === 'void', done = voided.has(e.Title), u = master()[e.ItemCode]?.Unit || '';
       return `<div class="item ${v || done ? 'old' : ''}" style="cursor:default"><div class="main">
         <div><span class="c">${esc(e.ItemCode)}</span> ${at && e.ScannedAt <= at ? '<span class="pill ok">書き出し済</span>' : '<span class="pill warn">未書き出し</span>'} ${v ? '<span class="pill bad">取消行</span>' : ''}${done ? '<span class="pill">取消済</span>' : ''}${roundOf(e) > 1 ? ` <span class="pill warn">再修正 第${roundOf(e)}回</span>` : ''}${reasonOf(e) ? ` <span class="pill">${esc(reasonOf(e))}</span>` : ''}</div>
-        <div class="small">${esc(e.ItemName)}</div><div class="muted small">${fmtT(e.ScannedAt)}${e.Location ? '・' + esc(e.Location) : ''}</div></div>
+        <div class="small">${esc(e.ItemName)}${master()[e.ItemCode]?.Spec ? `　<span class="muted">${esc(master()[e.ItemCode].Spec)}</span>` : ''}</div><div class="muted small">${fmtT(e.ScannedAt)}${e.Location ? '・' + esc(e.Location) : ''}</div></div>
         <div style="text-align:right"><div class="n">${e.Factor !== 1 ? `${fmtN(e.InputQty)} × ${esc(e.PackName)} = ${fmtN(e.Qty)}` : fmtN(e.Qty)} ${esc(u)}</div>
         ${!v && !done ? `<button class="btn danger sm ${S.armed === e.Title ? 'armed' : ''}" data-void="${esc(e.Title)}" style="margin-top:6px">${S.armed === e.Title ? 'もう一度押すと取消' : '取消'}</button>` : ''}</div></div>`; }).join('')}</div>`
-    : '<p class="muted">まだ登録はありません。</p>'}
+    : '<p class="muted">まだ登録はありません。</p>'}`}
   </main>`;
 }
 /* 在庫がある品目の一覧(v3.2・担当者の端末): 在庫リストで理論在庫が0以外の、棚卸対象の品目のうち、この端末でまだ登録していない品目。
@@ -11430,6 +11903,16 @@ function scrExport() {
     </div>
   </main>`;
 }
+/* v3.15 製品在庫帳の状態と、読み込む・外すボタン(数える人の「マスタ」画面と、管理者メニュー) */
+function zaikoPanel(admin) {
+  const z = zaiko(), R = zResolve(), d = zDate(), cd = countDate();
+  const st = z && z.ym !== d.slice(0, 7) ? `<div class="err" style="margin:6px 0">読み込んだ在庫帳は ${+z.ym.slice(5)}月の分です(出す日 ${esc(mdOf(d))})。読み込み直してください</div>` : '';
+  return `<div class="panel" style="margin-top:10px">
+    <div class="small"><b>製品在庫帳(製造部)</b>: ${z ? `${esc(z.name)}(${fmtT(z.at)} に読み込み)・${z.items.length}品名・品目に当てた ${R.byCode.size}品目` : '<b>未読込</b>'}</div>
+    <div class="muted small">出す在庫: <b>${esc(mdOf(d))}</b>${z && z.src === 'month' ? '(日ごとの列がないため月末の数)' : ''}の在庫(${cd ? '棚卸セットの棚卸日' : '棚卸日が入っていないため今日'})</div>${st}
+    <div class="row" style="margin-top:6px"><button class="btn sm ${admin ? '' : 'primary'}" data-act="zkLoad">${z ? '製品在庫帳を読み込み直す' : '製品在庫帳を読み込む(.xlsx)'}</button>${z ? `<button class="btn sm danger ${S.armed === 'zkClear' ? 'armed' : ''}" data-act="zkClear">${S.armed === 'zkClear' ? 'もう一度押すと外します' : '外す'}</button>` : ''}</div>
+    <p class="muted small" style="margin:4px 0 0">読み込むと、数える画面に品目ごとの在庫帳の数(参考)が出ます。${admin ? '' : '配られた時だけ読み込んでください。'}</p></div>`;
+}
 function scrMaster() {
   const M = S.master, rows = Object.values(master()).sort((a, b) => a.Title.localeCompare(b.Title)), sb = savedBook(), adm = !!M.admin;
   const F = { '棚卸対象': r => isTarget(r), '対象外': r => !isTarget(r), 'アプリで追加': r => r.Source === 'APP', 'すべて': () => true };
@@ -11440,8 +11923,9 @@ function scrMaster() {
     ${M.err ? `<div class="err">${esc(M.err)}</div>` : ''}
     ${adm ? `<div class="note"><b>管理者の編集モード</b>: 荷姿(パレットの入数など)や、GEN にコードがない品物(メーカーのパレットなど)をここで登録・編集します。次に「棚卸セット」を作ると全員に配られます。<div class="row" style="margin-top:8px"><button class="btn primary" data-act="newItem">品目を新規登録</button><button class="btn" data-act="masterAdminEnd">編集を終える(管理者メニューへ)</button></div></div>`
     : `<div class="panel"><div class="small">棚卸回: <b>${esc(S.session || '未設定')}</b>・品目 <b>${rows.length}</b>件・在庫がある品目 ${sb ? `<b>${todoItems().all.length}</b>` : '<b>未読込</b>'}</div><div class="muted small">${esc(LS.get('f_master_at', '未読込'))}</div></div>
-    <button class="btn primary big block" data-act="setIn" style="margin-top:8px">棚卸セットを読み込む</button>
-    <p class="muted small" style="margin-top:4px">管理者がサイボウズで配った <code>棚卸セット_….csv</code> を選びます。品目の一覧・在庫がある品目・棚卸回がまとめて入ります(在庫の数は入っていません)。</p>`}
+    <button class="btn primary big block" data-act="setIn" style="margin-top:8px">棚卸セットを読み込む(製品在庫帳も一緒に選べます)</button>
+    <p class="muted small" style="margin-top:4px">管理者がサイボウズで配った <code>棚卸セット_….csv</code> を選びます。品目の一覧・在庫がある品目・棚卸回・棚卸日がまとめて入ります(GEN の在庫の数は入っていません)。製品在庫帳(<code>….xlsx</code>)も配られた時は、<b>2つを一緒に選ぶ</b>と両方入ります。</p>
+    ${zaikoPanel()}`}
     <div class="field"><input type="text" id="mq" placeholder="コード・品名・規格で検索" value="${esc(M.q)}" aria-label="検索"></div>
     <div class="chips" role="group" style="margin-top:8px">${Object.keys(F).map(k => `<button class="chip" data-mf="${k}" aria-pressed="${M.filter === k}">${k}<span class="k">${rows.filter(F[k]).length}</span></button>`).join('')}</div>
     ${shown.length ? `<div class="list">${shown.slice(0, M.limit).map(r => `<${tag} class="item" ${adm ? `data-mi="${esc(r.Title)}"` : 'style="cursor:default"'}><div class="main">
@@ -11485,8 +11969,8 @@ function scrMasterImport() {
       <div class="chips" style="flex-wrap:wrap"><span class="chip">新規<span class="k">${p.add.length}</span></span><span class="chip">変更<span class="k">${p.chg.length}</span></span><span class="chip">保留<span class="k">${p.hold.length}</span></span><span class="chip">変更なし<span class="k">${p.same}</span></span>${I.all || p.gone.length ? `<span class="chip">GENにない・非表示<span class="k">${p.gone.length}</span></span>` : ''}</div>
       ${p.chg.length ? `<h2>変更</h2><table class="diff">${p.chg.slice(0, 300).map(({ r, o }) => `<tr><td>${esc(r.code)}</td><td>${['name:ItemName', 'spec:Spec', 'unit:Unit'].map(k => { const [a, b] = k.split(':'); return o[b] !== r[a] ? `<span class="old-v">${esc(o[b] || '(空)')}</span> → ${esc(r[a] || '(空)')}` : `<span class="muted">${esc(r[a])}</span>`; }).join('<br>')}</td></tr>`).join('')}</table>` : ''}
       ${p.add.length ? `<h2>新規</h2><table class="diff">${p.add.slice(0, 300).map(r => `<tr><td>${esc(r.code)}</td><td>${esc(r.name)}<br><span class="muted">${esc(r.spec)} ${esc(r.unit)}</span></td></tr>`).join('')}</table>` : ''}
-      ${p.hold.length ? `<h2>保留(GEN反映待ちのため上書きしない)</h2><table class="diff">${p.hold.map(({ r }) => `<tr><td>${esc(r.code)}</td><td>${esc(r.name)}</td></tr>`).join('')}</table>` : ''}
-      ${p.gone.length ? `<h2>GENにない・非表示(棚卸対象外にする)</h2><table class="diff">${p.gone.slice(0, 300).map(o => `<tr><td>${esc(o.Title)}</td><td>${esc(o.ItemName)}</td></tr>`).join('')}</table>` : ''}
+      ${p.hold.length ? `<h2>保留(GEN反映待ちのため上書きしない)</h2><table class="diff">${p.hold.map(({ r }) => `<tr><td>${esc(r.code)}</td><td>${esc(r.name)}${r.spec ? `　<span class="muted">${esc(r.spec)}</span>` : ''}</td></tr>`).join('')}</table>` : ''}
+      ${p.gone.length ? `<h2>GENにない・非表示(棚卸対象外にする)</h2><table class="diff">${p.gone.slice(0, 300).map(o => `<tr><td>${esc(o.Title)}</td><td>${esc(o.ItemName)}${o.Spec ? `　<span class="muted">${esc(o.Spec)}</span>` : ''}</td></tr>`).join('')}</table>` : ''}
       <button class="btn primary big block" data-act="impApply" style="margin-top:12px">反映する</button>` : ''}
   </main>`;
 }
@@ -11494,8 +11978,10 @@ function scrMasterImport() {
 function scrAgg() {
   const A = S.agg, o = A.opt, R = A.result, book = A.book, sb = savedBook();
   const F = ['すべて', '差異あり', '未カウント', '帳簿なし', '対象外', '修正済', '修正済・差異あり', '差異なし'];
-  const shown = R ? R.rows.filter(r => A.filter === 'すべて' || r.st === A.filter) : [];
-  const cnt = k => R ? (k === 'すべて' ? R.rows.length : R.rows.filter(r => r.st === k).length) : 0;
+  // v3.18: 差異の確認(3)の一覧・件数は本社倉庫の品目だけ。ほかの倉庫にだけ在庫がある品目は件数だけ出す(4 の「倉庫」の絞り込みで見られる)
+  const HR = honRows(), nOthW = othRows().length;
+  const shown = R ? HR.filter(r => A.filter === 'すべて' || r.st === A.filter) : [];
+  const cnt = k => R ? (k === 'すべて' ? HR.length : HR.filter(r => r.st === k).length) : 0;
   const D = diffRows(), adj = adjOf(), nIn = D.filter(r => adj[r.code]).length;
   const step = (n, title, when) => `<h2 class="step"><span class="no">${n}</span>${title}${when ? `<span class="muted small" style="font-weight:normal">(${when})</span>` : ''}</h2>`;
   return bar('集計(管理者・PC)') + `<main>
@@ -11513,8 +11999,11 @@ function scrAgg() {
 
     ${step(2, '集計する')}
     <div class="panel">
-      ${sb && !sb.flagOnly ? `<p class="small" style="margin-top:0">在庫リスト: ${sb.n}品目(${esc(sb.name)})— 棚卸セットを作った時に入りました。倉庫: <b>${sb.byLoc ? '本社倉庫の分だけ' : '全倉庫の合計'}</b></p>
-        <button class="btn sm" data-act="aggBookFile">在庫リストを選び直す(GEN のエクセル出力 または 在庫リスト_管理者用)</button>`
+      ${sb && !sb.flagOnly ? `<p class="small" style="margin-top:0">在庫リスト: ${sb.n}品目(${esc(sb.name)})— 棚卸セットを作った時に入りました。倉庫: <b>${sb.byLoc ? '本社倉庫の分だけ' : '全倉庫の合計'}</b>・基準日(何日時点の在庫か): <b>${esc(sb.asOf || '不明')}</b></p>
+        ${sb.asOf && o.date && sb.asOf !== o.date ? `<div class="err" style="margin:0 0 6px">在庫リストの基準日(${esc(sb.asOf)})が棚卸日(${esc(o.date)})と違います。棚卸日時点の在庫と比べるには、「棚卸用」の <b>在庫_棚卸日時点.xlsx</b>(棚卸日の翌日以降の新しいもの)を下のボタンで選び直してください。</div>`
+          : !sb.asOf ? '<p class="muted small" style="margin:0 0 6px">基準日が分かりません(GEN で手で出力したファイルなど)。GEN で出す時は、在庫リストの表示条件「日付」に<b>棚卸日</b>、「ロケ別表示」に<b>する</b>を入れて出力してください。日付が空欄の出力は、先の日付で登録済みの納品まで引いた数になります。</p>' : ''}
+        <button class="btn sm" data-act="aggBookFile">在庫リストを選び直す(「棚卸用」の 在庫_棚卸日時点.xlsx など)</button>
+        <p class="muted small" style="margin:4px 0 0">集計は、棚卸日の入出庫の入力が終わってから(棚卸日の翌日以降)、<b>在庫_棚卸日時点.xlsx</b>(GEN自動収集が毎日 12:15 に棚卸日時点で作り直す)を選び直して行うと確実です。</p>`
         : `<div class="err" style="margin-top:0">このPCに在庫リスト(理論在庫数つき)が入っていません。管理者メニューで棚卸セットを作ったPCで集計するか、下で読み込んでください。</div><button class="btn" data-act="aggBookFile">在庫リスト(GEN のエクセル出力 または 在庫リスト_管理者用)を選ぶ</button>`}
       <div class="field"><label for="agDate">棚卸日</label><input type="date" id="agDate" value="${esc(o.date)}"></div>
       <button class="btn primary big block" data-act="aggRun" style="margin-top:10px" ${A.rows.length ? '' : 'disabled'}>集計する</button>
@@ -11524,31 +12013,44 @@ function scrAgg() {
     ${R ? `
     ${step(3, '差異を確認して、差異リストを印刷する')}
     <div class="chips" role="group">${F.map(k => `<button class="chip" data-af="${k}" aria-pressed="${A.filter === k}">${stLabel(k)}<span class="k">${cnt(k)}</span></button>`).join('')}</div>
-    <p class="muted small">集計 ${R.rows.length}品目・明細 ${R.n}件(${fmtT(R.at)})。<b>差異あり</b>=在庫リストと違う、<b>未カウント</b>=在庫があるのにだれも登録していない、<b>帳簿なし</b>=在庫リストにないコード。</p>
-    ${R.byLoc ? '<p class="small" style="margin:0 0 6px">帳簿は<b>本社倉庫の分だけ</b>です(直送・経費倉庫などほかの倉庫の在庫は照合・印刷に入れません)。</p>'
+    <p class="muted small">集計 ${R.rows.length}品目(本社倉庫の品目 ${HR.length}${nOthW ? `・ほかの倉庫にだけ在庫がある品目 ${nOthW}` : ''})・明細 ${R.n}件(${fmtT(R.at)})。<b>差異あり</b>=在庫リストと違う、<b>未カウント</b>=本社倉庫に在庫があるのにだれも登録していない、<b>帳簿なし</b>=在庫リストにないコード。</p>
+    ${R.byLoc ? `<p class="small" style="margin:0 0 6px">帳簿は<b>本社倉庫の分だけ</b>です。この一覧と差異リスト(印刷・CSV)は<b>本社倉庫の品目だけ</b>で、直送・井上倉庫などほかの倉庫にだけ在庫がある品目${nOthW ? ` ${nOthW}品目` : ''}は出しません(だれかが数えた時は出ます。4 の表の「倉庫」で見られます)。GEN取込CSV は前のとおり棚卸対象の全品目です。</p>`
       : '<div class="err" style="margin:0 0 6px">在庫リストに倉庫(ロケーション)の区別がないため、帳簿は<b>全倉庫の合計</b>(直送・経費倉庫なども含む)です。本社倉庫だけにするには、「棚卸用」の <b>在庫_ロケ別.xlsx</b>(または GEN の在庫リストを表示条件「ロケ別表示=する」でエクセル出力したもの)を、2 の「在庫リストを選び直す」で読み込んでから「集計する」を押してください。</div>'}
-    <div class="field" style="margin-top:0"><label for="agPr">印刷する品目</label><select id="agPr">${PRINT_SCOPES.map(([k, l]) => `<option value="${k}" ${printScope() === k ? 'selected' : ''}>${esc(l)}(${printRows(k).length}品目)</option>`).join('')}</select></div>
-    <button class="btn primary block" data-act="aggPrint" ${printRows().length ? '' : 'disabled'}>${printScope() === 'diff' ? '差異リスト' : printScope() === 'same' ? '差異なしリスト' : '全件のリスト'}を印刷する(${printRows().length}品目)</button>
-    <p class="muted small">紙を持って倉庫で数え直し、「数え直した数」に書きます。印刷するのは本社倉庫の品目だけです。差異がなければ 3・4 は飛ばして 5 へ。</p>
+    <div class="panel" style="margin:0 0 8px">
+      ${(() => { const c = checklist(); return c ? `<p class="small" style="margin:0"><b>チェックリスト</b>: ${esc(c.name)}${c.sheet ? `(シート「${esc(c.sheet)}」)` : ''}・<b>${ckItems().length}品目</b>${c.nHid ? `(Excel で非表示の ${c.nHid}品目は印刷しません)` : ''}・${fmtT(c.at)} 読み込み${c.dup ? `・同じ品目コードの行 ${c.dup}件は1行にまとめました` : ''}${(() => { const n = checkRows().filter(r => r.none).length; return n ? `・集計にない品目 ${n}件(棚卸数 0 で出します)` : ''; })()}${(() => { const n = checkRows().filter(otherWhOnly).length; return n ? `・ほかの倉庫にだけ在庫がある ${n}品目は印刷しません` : ''; })()}</p>
+        ${c.ver !== 2 ? '<p class="small" style="margin:4px 0 0;color:var(--bad)">前の版で読み込んだチェックリストです。「読み込み直す」を押すと、Excel で非表示にした行を印刷から外し、棚卸備考の文も印刷に出します。</p>' : ''}
+        <div class="row" style="margin-top:6px"><button class="btn sm" data-act="ckLoad">読み込み直す</button><button class="btn sm danger ${S.armed === 'ckClear' ? 'armed' : ''}" data-act="ckClear">${S.armed === 'ckClear' ? 'もう一度押すと外します' : 'チェックリストを外す'}</button></div>`
+        : `<p class="small" style="margin:0"><b>チェックリスト(差異リストに載せる品目と並び順)</b>が入っていません。棚卸用紙(スマホ集計用).xlsm など、「<b>チェックリスト</b>」シート(品目コード・品目名・規格・棚卸数・棚卸備考)があるファイルを読み込むと、その品目をその順番で印刷します。</p>
+        <button class="btn sm primary" data-act="ckLoad" style="margin-top:6px">チェックリストを読み込む(xlsm・xlsx・CSV)</button>`; })()}
+    </div>
+    <div class="field" style="margin-top:0"><label for="agPr">印刷する品目</label><select id="agPr">${printScopes().map(([k, l]) => `<option value="${k}" ${printScope() === k ? 'selected' : ''}>${esc(l)}(${printRows(k).length}品目)</option>`).join('')}</select></div>
+    <div class="row"><button class="btn primary" data-act="aggPrint" style="flex:2" ${printRows().length ? '' : 'disabled'}>印刷する(${printRows().length}品目)</button><button class="btn" data-act="aggCkCsv" ${printRows().length ? '' : 'disabled'}>CSV で保存(Excel用)</button></div>
+    <p class="muted small">書式は棚卸用紙のチェックリストと同じ「品目コード・品目名・規格・棚卸数・棚卸備考」(A4縦・題名「棚卸チェックリスト」)。棚卸数は提出する数(数え直した品目は数え直し後)、棚卸備考は数え直しのメモとチェックリストの備考です。紙で確認して違っていた品目は、数を棚卸備考に書いて「4」で入れます。差異リストは本社倉庫の品目だけです(直送・井上倉庫などほかの倉庫にだけ在庫がある品目は出しません)。差異がなければ 3・4 は飛ばして 5 へ。</p>
     ${A.filter !== 'すべて' || shown.length <= 60 ? `<div class="list">${shown.slice(0, 300).map(r => `<div class="item" style="cursor:default"><div class="main">
       <div><span class="c">${esc(r.code)}</span> <span class="pill ${({ '差異なし': 'ok', '修正済': 'ok', '差異あり': 'bad', '修正済・差異あり': 'warn', '帳簿なし': 'bad', '未カウント': 'warn' })[r.st] || ''}">${esc(stLabel(r.st))}</span></div>
-      <div class="small">${esc(r.name)}</div><div class="muted small">帳簿 ${fmtN(r.book)}・集計 ${fmtN(firstQty(r))}${adj[r.code] ? `・数え直し ${fmtN(r.qty)}` : ''}${r.unit ? ' ' + esc(r.unit) : ''}・${r.n}件${r.who ? '・' + esc(r.who) : ''}${r.loc ? '・' + esc(r.loc) : ''}</div>
+      <div class="small">${esc(r.name)}${r.spec ? `　<span class="muted">${esc(r.spec)}</span>` : ''}</div><div class="muted small">帳簿 ${fmtN(r.book)}・集計 ${fmtN(firstQty(r))}${adj[r.code] ? `・数え直し ${fmtN(r.qty)}` : ''}${r.unit ? ' ' + esc(r.unit) : ''}・${r.n}件${r.who ? '・' + esc(r.who) : ''}${r.loc ? '・' + esc(r.loc) : ''}</div>
       ${needWhy(r) ? `<div class="small" style="color:var(--bad)">${esc(needWhy(r))}</div>` : ''}</div>
       <div class="n">${r.diff > 0 ? '+' : ''}${fmtN(r.diff)}</div></div>`).join('')}</div>` : '<p class="muted small">上のボタンで状態を選ぶと一覧が出ます。</p>'}
 
-    ${step(4, '数え直した数を入れる', `${nIn} / ${D.length} 品目 入力済み`)}
-    <p class="muted small" style="margin-top:0">紙と同じ<b>品目コード順</b>です。数え直した数を入れると、その数が提出する GEN取込CSV の数になります(入れた時点で保存されます)。<b>空欄の品目は集計の数のまま</b>です。数え直して同じだった品目も、数を入れておくと記録に残ります。</p>
-    ${D.length ? `<table class="diff rc"><tr><th>No</th><th>品目</th><th>帳簿</th><th>集計</th><th>数え直した数</th><th>メモ</th><th>帳簿との差</th></tr>${D.map((r, i) => { const a = adj[r.code]; return `<tr>
-      <td>${i + 1}</td><td><b>${esc(r.code)}</b><br><span class="muted">${esc(r.name)}</span></td><td class="num">${fmtN(r.book)}</td><td class="num">${fmtN(firstQty(r))}</td>
-      <td><input type="text" inputmode="decimal" class="rcq" id="rcq_${i}" data-i="${i}" data-code="${esc(r.code)}" value="${a ? esc(String(a.qty)) : ''}" placeholder="(空欄=集計のまま)" autocomplete="off"></td>
-      <td><input type="text" class="rcm" id="rcm_${i}" data-code="${esc(r.code)}" value="${esc(a?.reason || '')}" autocomplete="off"></td>
-      <td class="num" style="color:${(a ? r.diff : rnd(firstQty(r) - r.book)) === 0 ? 'var(--good)' : 'var(--bad)'}">${(() => { const dd = a ? r.diff : rnd(firstQty(r) - r.book); return (dd > 0 ? '+' : '') + fmtN(dd); })()}</td></tr>`; }).join('')}</table>` : '<p class="small" style="color:var(--good)">差異のある品目はありません。</p>'}
+    ${step(4, '数え直した数を入れる', (() => { const b = rcBase().filter(r => !otherWhOnly(r)); return `${b.filter(r => adj[r.code]).length} / ${b.length} 品目 入力済み`; })())}
+    <p class="muted small" style="margin-top:0">数え直した数を入れると、その数が提出する GEN取込CSV の数になります(入れた時点で保存されます)。<b>空欄の品目は集計の数のまま</b>です。数え直して同じだった品目も、数を入れておくと記録に残ります。Enter で次の行へ進みます。</p>
+    <div class="panel rcbar" style="margin:0 0 6px">
+      ${rcBase().length ? `<p class="small" style="margin:0 0 4px"><b>よく使う絞り込み</b>(表の見出しの下の欄で、コード・品名・規格・備考・差でも絞れます)</p>${rcQuickHtml()}` : ''}
+      <div class="field" style="margin-top:0"><label for="rcQ">検索(品目コード・品名・規格。空白で区切ると全部を含む品目)</label><input type="text" id="rcQ" value="${esc(A.rq || '')}" placeholder="例 P207 / ｷｬｽｺﾝ 25kg / きゃすこん" autocomplete="off" enterkeyhint="search"></div>
+      <div class="row" style="flex-wrap:wrap">
+        <div class="field" style="margin-top:6px"><label for="rcF">状態</label><select id="rcF">${RC_F.map(([k, l]) => `<option value="${k}" ${A.rf === k ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select></div>
+        <div class="field" style="margin-top:6px"><label for="rcW">倉庫</label><select id="rcW">${RC_W.map(([k, l]) => `<option value="${k}" ${(A.rw || 'hon') === k ? 'selected' : ''}>${esc(l)}${k === 'oth' ? `(${othRows().length})` : ''}</option>`).join('')}</select></div>
+        ${checklist() ? `<div class="field" style="margin-top:6px"><label for="rcR">範囲</label><select id="rcR">${RC_R.map(([k, l]) => `<option value="${k}" ${A.rr === k ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select></div>` : ''}
+        <div class="field" style="margin-top:6px"><label for="rcS">並べ替え</label><select id="rcS">${RC_S.filter(([k]) => k !== 'ck' || checklist()).map(([k, l]) => `<option value="${k}" ${A.rs === k || (!checklist() && A.rs === 'ck' && k === 'code') ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select></div>
+      </div>
+    </div>
+    <div id="rcWrap">${rcTableHtml()}</div>
     <details style="margin-top:8px"><summary class="small">差異リストにない品目を直す</summary>
-      <div class="field"><input type="text" id="aggQ" value="${esc(A.q || '')}" placeholder="品目コード・品名で探す" autocomplete="off"></div><div id="aggQhit">${aggQhit()}</div></details>
+      <div class="field"><input type="text" id="aggQ" value="${esc(A.q || '')}" placeholder="品目コード・品名・規格で探す" autocomplete="off"></div><div id="aggQhit">${aggQhit()}</div></details>
 
     ${step(5, 'GEN取込CSVを作る')}
     <div class="panel">
-      <p class="small" style="margin-top:0">棚卸対象の全品目を品目コード順に並べ(数えていない品目は 0)、数え直した数を使って、GEN の棚卸登録の書式の CSV を作ります。<b>この CSV をサイボウズの専用チャットで総務へ提出すれば、棚卸は完了</b>です(GEN への取り込みは、こちらでは行いません)。数え直した品目があれば「修正記録」も一緒にできます。</p>
+      <p class="small" style="margin-top:0">棚卸対象の全品目を品目コード順に並べ(数えていない品目は 0。ほかの倉庫にだけ在庫がある品目も入ります。v3.15 までと同じ)、数え直した数を使って、GEN の棚卸登録の書式の CSV を作ります。<b>この CSV をサイボウズの専用チャットで総務へ提出すれば、棚卸は完了</b>です(GEN への取り込みは、こちらでは行いません)。数え直した品目があれば「修正記録」も一緒にできます。</p>
       <button class="btn primary big block" data-act="aggFinal">GEN取込CSVを作る(${shuRows().rows.length}品目)</button>
       ${A.done ? `<div class="note" style="margin-top:8px">できました: <b>${esc(A.done.gen)}</b>(${A.done.n}品目)→ <b>サイボウズの専用チャットで総務へ提出</b>して棚卸完了。${A.done.rec ? `<br><b>${esc(A.done.rec)}</b>(数え直した ${A.done.nRec}品目)→ Teams の「棚卸」に保存。` : ''}${A.done.excluded ? `<br>GEN にない品目 ${A.done.excluded}件(マスタ外の記録・アプリで登録した品目)は入れていません。` : ''}</div>` : ''}
       <details style="margin-top:8px"><summary class="small">ロケーションコード・文字コード(ふだんは変えない)</summary>
@@ -11603,7 +12105,7 @@ function scrBook() {
     ${sb ? `
       ${ng.length ? `<h2>注意: QRを読んでも登録できない品目(${ng.length}品目)</h2>
         <div class="note">帳簿にある(0以外)のに、この端末の品目マスタにない・棚卸対象外のため、現場で登録できず「未カウント」になります。品目マスタに追加するか「棚卸対象」にして、マスタCSVを配り直してください。</div>
-        <table class="diff"><tr><th>品目コード</th><th>品名</th><th>理由</th></tr>${ng.slice(0, 100).map(b => `<tr><td>${esc(b.code)}</td><td>${esc(b.name)}</td><td>${esc(b.why)}</td></tr>`).join('')}</table>`
+        <table class="diff"><tr><th>品目コード</th><th>品名・規格</th><th>理由</th></tr>${ng.slice(0, 100).map(b => `<tr><td>${esc(b.code)}</td><td>${esc(b.name)}${b.spec ? `　<span class="muted">${esc(b.spec)}</span>` : ''}</td><td>${esc(b.why)}</td></tr>`).join('')}</table>`
         : `<p class="small" style="color:var(--good)">帳簿にある品目(0以外)は、すべて品目マスタの棚卸対象に入っています。</p>`}
       <h2>内容(先頭50品目)</h2>
       <table class="diff"><tr><th>品目コード</th><th>品名</th></tr>${[...sb.map.values()].slice(0, 50).map(b => `<tr><td>${esc(b.code)}</td><td>${esc(b.name)}<br><span class="muted">${esc(b.spec)} ${esc(b.unit)}</span></td></tr>`).join('')}</table>
@@ -11624,16 +12126,25 @@ function scrTools() {
     ${step(1, '棚卸セットを作って配る', '棚卸の前')}
     <div class="panel">
       <p class="small" style="margin-top:0">共有フォルダ「<b>棚卸用</b>」の <b>品目マスタ.xlsx</b> と <b>在庫_ロケ別.xlsx</b> を使います(平日 12:15 に GEN から自動で更新。<b>今日の 12:15 以降の日付</b>か確かめる)。在庫_ロケ別.xlsx は倉庫別の在庫で、<b>本社倉庫の分だけ</b>を帳簿にします。古い日は、GEN で品目マスタ(絞り込みなし)と在庫リスト(表示条件「ロケ別表示=する」)を「エクセル出力」して代わりに使えます。</p>
-      <div class="field" style="margin-top:0"><label for="prepSes">① 棚卸回(年-月)</label><input type="month" id="prepSes" value="${esc(ses)}"></div>
+      <div class="row"><div class="field" style="margin-top:0"><label for="prepSes">① 棚卸回(年-月)</label><input type="month" id="prepSes" value="${esc(ses)}"></div>
+        <div class="field" style="margin-top:0"><label for="prepDate">棚卸日(製品在庫帳のこの日の在庫を出す)</label><input type="date" id="prepDate" value="${esc(S.prepDate ?? (countDate() && countDate().startsWith(ses) ? countDate() : defaultCountDate(ses)))}"></div></div>
       <button class="btn primary big block" data-act="toolPrep" style="margin-top:8px">② GEN の2つのファイルを選ぶ(まとめて選ぶ)</button>
       <p class="muted small"><b>品目マスタ.xlsx</b> と <b>在庫_ロケ別.xlsx</b> を、<b>Ctrl を押しながら2つクリック</b>して「開く」(在庫.xlsx も一緒に選んだ時は、在庫_ロケ別.xlsx の方を使います)。どちらがどちらかは自動で見分けます(品目マスタ_API_….csv・在庫リスト.xlsx でも可)。</p>
       ${P ? `<div class="note"><b>できました: ${esc(P.set)}</b><br>
         品目マスタ: ${esc(P.sum)}<br>在庫リスト: ${P.nStock}品目(${P.byLoc ? '本社倉庫の' : ''}在庫が0以外 ${P.nStockNz})/ 棚卸対象 ${P.nTarget}品目・そのうち在庫がある ${P.nTodo}品目
+        <br>在庫の基準日: <b>${esc(P.asOf || '不明')}</b>(集計の時は、棚卸日の翌日以降に「棚卸用」の 在庫_棚卸日時点.xlsx を選び直すと、棚卸日時点の帳簿で比べられます)
         ${P.byLoc ? `<br>倉庫: <b>本社倉庫の分だけ</b>を帳簿にしました(ほかの倉庫にも在庫がある品目 ${P.nOth}件は、その分を除いています)` : `<br><span style="color:var(--bad)">倉庫: 在庫リストにロケーションの列がないため、<b>全倉庫の合計</b>(直送・経費倉庫なども含む)で比べます。本社倉庫だけにするには、「棚卸用」の <b>在庫_ロケ別.xlsx</b>(または GEN の在庫リストを表示条件「ロケ別表示=する」でエクセル出力したもの)を選び直してください</span>`}
         ${P.ng ? `<br><span style="color:var(--bad)">在庫があるのに品目マスタにない・非表示の品目が ${P.ng}件あります(その他 → 在庫リストの画面で確認)</span>` : ''}</div>
         ${P.p.chg.length || P.p.add.length || P.p.gone.length ? `<details><summary class="small">品目マスタの変更の内容を見る(新規 ${P.p.add.length}・変更 ${P.p.chg.length}・非表示 ${P.p.gone.length})</summary>
-          <table class="diff">${P.p.add.slice(0, 200).map(r => `<tr><td>${esc(r.code)}</td><td>新規: ${esc(r.name)}</td></tr>`).join('')}${P.p.chg.slice(0, 200).map(({ r, o }) => `<tr><td>${esc(r.code)}</td><td>${['name:ItemName', 'spec:Spec', 'unit:Unit'].map(k => { const [a, b] = k.split(':'); return o[b] !== r[a] ? `<span class="old-v">${esc(o[b] || '(空)')}</span> → ${esc(r[a] || '(空)')}` : ''; }).filter(Boolean).join('<br>') || 'GENにある印に戻した'}</td></tr>`).join('')}${P.p.gone.slice(0, 200).map(o => `<tr><td>${esc(o.Title)}</td><td>GEN で非表示 → 棚卸対象外: ${esc(o.ItemName)}</td></tr>`).join('')}</table></details>` : ''}` : ''}
-      <div class="note" style="margin-top:8px">③ <b>サイボウズで配るのは「棚卸セット_….csv」1つだけ</b>です(Excel で開いて保存しない)。理論在庫の数は入っていません。</div>
+          <table class="diff">${P.p.add.slice(0, 200).map(r => `<tr><td>${esc(r.code)}</td><td>新規: ${esc(r.name)}${r.spec ? `　${esc(r.spec)}` : ''}</td></tr>`).join('')}${P.p.chg.slice(0, 200).map(({ r, o }) => `<tr><td>${esc(r.code)}</td><td>${['name:ItemName', 'spec:Spec', 'unit:Unit'].map(k => { const [a, b] = k.split(':'); return o[b] !== r[a] ? `<span class="old-v">${esc(o[b] || '(空)')}</span> → ${esc(r[a] || '(空)')}` : ''; }).filter(Boolean).join('<br>') || 'GENにある印に戻した'}</td></tr>`).join('')}${P.p.gone.slice(0, 200).map(o => `<tr><td>${esc(o.Title)}</td><td>GEN で非表示 → 棚卸対象外: ${esc(o.ItemName)}${o.Spec ? `　${esc(o.Spec)}` : ''}</td></tr>`).join('')}</table></details>` : ''}` : ''}
+      <div class="note" style="margin-top:8px">③ <b>サイボウズで配るのは「棚卸セット_….csv」</b>です(Excel で開いて保存しない)。GEN の理論在庫の数は入っていません。${P && P.cd ? `棚卸日 <b>${esc(mdOf(P.cd))}</b>・製品在庫帳の品名の対応 ${P.zk}件を入れました。` : ''}</div>
+      <h3>④ 製品在庫帳の数も出す時(任意・棚卸の当日)</h3>
+      <ol class="small" style="margin:4px 0 0;padding-left:20px">
+        <li>製造部の<b>製品在庫帳</b>(Excel)のコピーを作る(Excel の「ファイル」→「名前を付けて保存」→「コピーのダウンロード」など。<b>元のファイルは直さない</b>)。棚卸日の入出庫が入ってから、数える直前にコピーする</li>
+        <li>そのコピー(.xlsx)を、棚卸セットと一緒にサイボウズで配る(数える人は「棚卸セットを読み込む」で2つを一緒に選ぶ。後からでも読み込める)</li>
+        <li>はじめての時・品目が増えた時は、このPCでも読み込んで「<b>在庫帳と品目コードの対応</b>」を確かめる。直したら「その他 → 棚卸セットをもう一度書き出す」で配り直す</li></ol>
+      ${zaikoPanel(true)}
+      ${zaiko() ? (() => { const c = zResolve().cnt; return `<div class="row" style="margin-top:6px;align-items:center"><button class="btn" data-go="zmap">在庫帳と品目コードの対応を確かめる・直す</button><span class="small">自動 ${c.auto}・手で決めた ${c.manual}・当てない ${c.skip}・<b style="color:${c.multi + c.none ? 'var(--bad)' : 'var(--good)'}">決まっていない ${c.multi + c.none}</b></span></div>`; })() : ''}
     </div>
 
     ${step(2, '集計して、GEN取込CSVを作って提出する', '全員が Teams に送った後')}
@@ -11675,6 +12186,35 @@ function scrTools() {
     </details>
   </main>`;
 }
+/* v3.15 在庫帳と品目コードの対応(管理者のPC): 在庫帳の品名ごとに、当てる品目コードを確かめる・直す。決めた対応はこのPCに保存し(f_zmap)、棚卸セットに入れて配る */
+const ZM_HOW = { auto: ['自動', 'ok'], manual: ['手で決めた', 'done'], skip: ['当てない', ''], multi: ['候補が複数', 'warn'], none: ['見つからない', 'bad'] };
+function scrZmap() {
+  const R = zResolve(), m = master(), f = S.zmF || 'todo', q = String(S.zmQ || '').trim(), c = R.cnt || {};
+  if (!R.z) return bar('在庫帳と品目コードの対応') + `<main><button class="btn sm" data-go="tools">← 管理者メニューへ</button><p>製品在庫帳が読み込まれていません。管理者メニュー「④」で読み込んでください。</p></main>`;
+  const F = { todo: ['決まっていない', r => r.how === 'multi' || r.how === 'none'], auto: ['自動', r => r.how === 'auto'], manual: ['手で決めた・当てない', r => r.how === 'manual' || r.how === 'skip'], all: ['すべて', () => true] };
+  let rows = R.rows.filter(F[f]?.[1] || F.all[1]);
+  if (q) { const w = q.split(/\s+/).map(norm).filter(Boolean); rows = rows.filter(r => { const h = norm(r.k + ' ' + r.s + ' ' + r.code + ' ' + (m[r.code]?.ItemName || '') + ' ' + (m[r.code]?.Spec || '')); return w.every(x => h.includes(x)); }); }
+  const tg = Object.values(m).filter(isTarget), lab = code => { const it = m[code]; return it ? `${code} ${it.ItemName} ${it.Spec || ''}(${it.Unit || ''})` : code; };
+  return bar('在庫帳と品目コードの対応') + `<main>
+    <div class="row"><button class="btn sm" data-go="tools">← 管理者メニューへ</button><button class="btn sm" data-act="exportSet">棚卸セットをもう一度書き出す</button></div>
+    <p class="small">製品在庫帳 <b>${esc(R.z.name)}</b>(${R.z.items.length}品名・${esc(mdOf(R.date))}の在庫)。在庫帳には品目コードがないので、<b>品名と単重</b>(25kg など)で品目マスタと自動で突き合わせています。違う・決まっていない品名は、右の欄で品目を選ぶか、品目コードを入れてください。在庫帳の品目でない(GEN にない・棚卸しない)ものは「当てない」。</p>
+    <div class="chips" role="group">${Object.entries(F).map(([k, [l, fn]]) => `<button class="chip" data-zmf="${k}" aria-pressed="${f === k}">${l}<span class="k">${R.rows.filter(fn).length}</span></button>`).join('')}</div>
+    <div class="field" style="margin-top:0"><input type="text" id="zmQ" placeholder="在庫帳の品名・シート・品目コードで絞り込み" value="${esc(S.zmQ || '')}" autocomplete="off" aria-label="絞り込み"></div>
+    ${rows.length ? `<table class="diff zm"><tr><th>在庫帳の品名(シート)</th><th>在庫 ${esc(mdOf(R.date))}</th><th>当てる品目</th></tr>${rows.map(r => {
+      const sug = r.cands.length ? r.cands : fuzzyFind(zParse(r.k).prod, tg, 6).map(it => it.Title);
+      const opts = [...new Set([r.code, ...sug].filter(Boolean))];
+      return `<tr><td><b>${esc(r.k)}</b><br><span class="muted small">${esc(r.s)}${r.n > 1 ? `・${r.n}か所の合計` : ''}</span></td>
+        <td class="n">${r.q == null ? `<span class="muted small">${esc(r.err || '—')}</span>` : fmtN(r.q)}</td>
+        <td><span class="pill ${ZM_HOW[r.how][1]}">${ZM_HOW[r.how][0]}</span>${r.how === 'multi' ? `<span class="muted small"> 候補 ${r.cands.length}</span>` : ''}
+          <select class="zsel" data-k="${esc(r.k)}" aria-label="当てる品目" style="width:100%;margin-top:4px">
+            <option value="" ${!r.man ? 'selected' : ''}>${r.how === 'auto' || (!r.man && r.code) ? `自動: ${esc(lab(r.code))}` : '(自動で決まらない。下から選ぶ)'}</option>
+            ${opts.filter(cd => !(r.how === 'auto' && cd === r.code && !r.man)).map(cd => `<option value="${esc(cd)}" ${r.man === cd ? 'selected' : ''}>${esc(lab(cd))}</option>`).join('')}
+            <option value="-" ${r.man === '-' ? 'selected' : ''}>当てない(在庫帳の数を出さない)</option></select>
+          <input type="text" class="zcode" data-k="${esc(r.k)}" placeholder="品目コードを入れる" value="" autocomplete="off" autocapitalize="characters" style="width:100%;margin-top:4px" aria-label="品目コード"></td></tr>`; }).join('')}</table>`
+    : `<p class="muted">${f === 'todo' ? '決まっていない品名はありません。' : '該当する品名はありません。'}</p>`}
+    <p class="muted small">ここで決めた対応はこのPCに保存され、次に作る棚卸セットに入ります(数える人の iPhone でも同じ対応になります)。「自動」に戻すには、選ぶ欄で一番上を選びます。</p>
+  </main>`;
+}
 function scrSetting() {
   return bar('設定') + `<main>
     <button class="btn primary block" data-go="guide" style="margin-top:4px">運用マニュアル(使い方)を見る</button>
@@ -11698,7 +12238,7 @@ function scrSetting() {
     </div>
     <h2>一括リセット(この端末を最初の状態に戻す)</h2>
     <div class="panel stack">
-      <p class="muted small">テストの後や、端末を別の人に渡す時に使います。<b>全部の棚卸回の登録明細</b>(${log().length}件)・品目マスタ・棚卸セット(帳簿)・棚卸回・書き出しの記録・再修正データ・集計の保存を、この端末から消します。<b>担当者の名前・メール・カメラの設定は残します。</b>消えるのはこのアプリの棚卸のデータだけで、スマホの写真・ファイル・ほかのアプリ、Teams やフォルダに書き出したCSVは消えません。</p>
+      <p class="muted small">テストの後や、端末を別の人に渡す時に使います。<b>全部の棚卸回の登録明細</b>(${log().length}件)・品目マスタ・棚卸セット(帳簿)・棚卸回・書き出しの記録・再修正データ・集計の保存・製品在庫帳を、この端末から消します。<b>担当者の名前・メール・カメラの設定は残します</b>(管理者のPCで決めた在庫帳と品目コードの対応も残します)。消えるのはこのアプリの棚卸のデータだけで、スマホの写真・ファイル・ほかのアプリ、Teams やフォルダに書き出したCSVは消えません。</p>
       ${unexported().length ? `<div class="note">書き出していない登録が <b>${unexported().length}件</b> あります。先に「書き出し」で保存してください。</div>` : ''}
       <button class="btn danger block ${S.armed === 'resetAll' ? 'armed' : ''}" data-act="resetAll">${S.armed === 'resetAll' ? 'もう一度押すと全部消します' : '一括リセット(この端末のデータを全部消す)'}</button>
     </div>
@@ -11730,8 +12270,8 @@ function scrGuide() {
       <li>設定で<b>自分の名前</b>を入れて「保存」</li></ol>${go('setting', '設定を開く')}`, true),
     sec('2. 棚卸のたびに: 棚卸セットを読み込む', `<ol>
       <li>管理者がサイボウズで配る「<b>棚卸セット_….csv</b>」を開き、共有 →「"ファイル"に保存」</li>
-      <li>下の「マスタ」→「<b>棚卸セットを読み込む</b>」→ そのファイルを選ぶ</li>
-      <li>上に 棚卸回・品目の数・在庫がある品目の数 が出ればOK(棚卸回は自動で入ります)</li></ol>
+      <li>下の「マスタ」→「<b>棚卸セットを読み込む</b>」→ そのファイルを選ぶ(<b>製品在庫帳</b>の .xlsx も配られた時は、2つを一緒に選ぶ)</li>
+      <li>上に 棚卸回・品目の数・在庫がある品目の数 が出ればOK(棚卸回・棚卸日は自動で入ります)</li></ol>
       <p class="muted small">前の棚卸の登録が残っている時は、先に書き出してから読み込みます。</p>${go('master', 'マスタを開く')}`),
     sec('3. 当日: 数える', `<p><b>決まりは3つだけ</b></p><ul>
       <li>見つけたら、<b>その都度1回ずつ</b>登録する(同じ品物を何回登録してもOK)</li>
@@ -11744,6 +12284,8 @@ function scrGuide() {
       <tr><td>QRが読めない</td><td>入力欄に品目コードか<b>品名の一部</b>(ひらがなでも可)→ 候補を押す</td></tr>
       <tr><td>「マスタにない品物」と出た</td><td>コードを確かめて、合っていれば<b>品名などのメモと数</b>を入れて「マスタ外として記録」</td></tr>
       <tr><td>まちがえた</td><td>下の「履歴」→「<b>取消</b>」を2回押す → 正しく登録し直す</td></tr>
+      <tr><td>今までに数えた数を知りたい</td><td>品目を読むと「<b>この端末で数えた合計</b>」が出る。全部の品目は「履歴」→「<b>品目ごとの合計</b>」(ほかの人の分は入らない)</td></tr>
+      <tr><td>在庫帳の数</td><td>製品在庫帳を読み込んでいれば、品目を読んだ時に<b>在庫帳の棚卸日の在庫</b>と<b>差</b>(数えた合計 − 在庫帳)が出る。差が大きい時は、置き場の見落としがないか確かめる</td></tr>
       <tr><td>数え忘れの確認</td><td>読取画面の「<b>在庫がある品目の一覧</b>」= 在庫があるのに、この端末でまだ登録していない品物(数は出ない)</td></tr></table>
       ${go('scan', '読取を開く')}`),
     sec('4. 終わったら: Teams に送る', `<ol>
@@ -11756,7 +12298,8 @@ function scrGuide() {
     sec('1. 棚卸の前: 棚卸セットを作って配る', `<ol>
       <li>共有フォルダ「<b>棚卸用</b>」の <b>品目マスタ.xlsx</b> と <b>在庫_ロケ別.xlsx</b>(倉庫別の在庫。本社倉庫の分だけを使う)の日付を確かめる(平日 12:15 に GEN から自動で更新。<b>棚卸セットを作る日の 12:15 以降</b>ならOK)</li>
       <li>管理者メニュー「1」→ <b>棚卸回</b>(年-月)を選ぶ →「GEN の2つのファイルを選ぶ」→ 2つを <b>Ctrl を押しながら</b>選んで「開く」</li>
-      <li>「できました: 棚卸セット_…」と出たら、その <b>1ファイルだけ</b>をサイボウズで配る(Excel で開いて保存しない)</li></ol>
+      <li>「できました: 棚卸セット_…」と出たら、そのファイルをサイボウズで配る(Excel で開いて保存しない)。棚卸日も入れておく(製品在庫帳のこの日の在庫を出す)</li>
+      <li>製品在庫帳の数も出す時は、<b>棚卸の当日</b>に製造部の製品在庫帳のコピー(.xlsx。元のファイルは直さない)を作って、一緒に配る(管理者メニュー「④」)</li></ol>
       <p class="muted small">「棚卸用」が古い日は、GEN で品目マスタ(絞り込みなし)と在庫リストを「エクセル出力」して代わりに使えます。荷姿・コードのないパレットは、管理者メニュー → その他 →「品目マスタを編集する」で登録しておくと棚卸セットに入ります。</p>${go('tools', '管理者メニューを開く')}`, true),
     sec('2. 全員が送ったら: 集計する(集計の画面 1〜3)', `<ol>
       <li><b>1</b>「CSVをまとめて選ぶ」→ Teams の「棚卸」のファイルを全部 → <b>全員の名前</b>が出ているか確認</li>
@@ -11790,10 +12333,11 @@ function scrGuide() {
     <p class="muted small" style="margin-top:12px">${esc(APP_VERSION_LABEL)}・棚卸回 ${esc(S.session || '未設定')}</p>
   </main>`;
 }
-const SCREENS = { scan: scrScan, todo: scrTodo, history: scrHistory, export: scrExport, recount: scrRecount, agg: scrAgg, book: scrBook, master: scrMaster, masterEdit: scrMasterEdit, masterImport: scrMasterImport, tools: scrTools, guide: scrGuide, setting: scrSetting };
+const SCREENS = { scan: scrScan, todo: scrTodo, history: scrHistory, export: scrExport, recount: scrRecount, agg: scrAgg, book: scrBook, master: scrMaster, masterEdit: scrMasterEdit, masterImport: scrMasterImport, tools: scrTools, zmap: scrZmap, guide: scrGuide, setting: scrSetting };
 function render() {
   const y = window.scrollY, act = document.activeElement?.id;
   $('#app').innerHTML = (SCREENS[S.screen] || scrScan)() + tabs();
+  $('#app').classList.toggle('wide', S.screen === 'agg');   // v3.16 集計の画面(PC)は横に広げて、数え直しの表を Excel のように1画面に出す
   if (act && $('#' + act)) { const el = $('#' + act); el.focus(); try { if (el.setSelectionRange && el.type === 'text') el.setSelectionRange(el.value.length, el.value.length); } catch (e) {} }
   window.scrollTo(0, y);
 }
@@ -11960,9 +12504,17 @@ const ACTIONS = {
     saveBook(map, f.name); S.agg.book = map.flagOnly ? null : map; S.agg.result = null;
     toast(`在庫リスト ${map.size}品目を読み込みました(在庫がある棚卸対象 ${todoItems().all.length}品目)`, 4500); render(); },
   /* v3.6 */
-  setIn: async () => { try { await loadSetFile(); } catch (e) { toast(e.message, 5000); } render(); },
+  setIn: async () => { try { await loadSetFile(); } catch (e) { toast(e.message, 6000); } render(); },
+  // v3.15 製品在庫帳
+  zkLoad: async () => { const [r] = await pickRaw(false); if (!r) return;
+    if (!/\.xls[xm]$/i.test(r.name)) return toast('製品在庫帳の Excel ファイル(.xlsx)を選んでください', 4500);
+    busy('製品在庫帳を読んでいます…'); try { toast(await loadZaikoFile(r), 6000); } catch (e) { toast(e.message, 7000); } finally { unbusy(); } render(); },
+  zkClear: () => { if (S.armed !== 'zkClear') { S.armed = 'zkClear'; return render(); } LS.del(ZK_KEY); zMemo.v++; S.armed = null; toast('製品在庫帳を外しました(数える画面に在庫帳の数を出しません)'); render(); },
   toolPrep: async () => {
     const ses = normSession($('#prepSes')?.value || S.session); if (!ses) return toast('棚卸回(年-月)を選んでください', 4000);
+    const cd = String($('#prepDate')?.value || '').trim();   // v3.15 棚卸日(棚卸セットに入れる)
+    if (cd && !cd.startsWith(ses)) return toast(`棚卸日(${cd})を棚卸回(${ses})と同じ月にしてください`, 5000);
+    if (cd) { LS.set(CDATE_KEY, cd); zMemo.v++; } S.prepDate = null;
     const fs = await pickRaw(true); if (!fs.length) return; S.tools.err = ''; S.tools.prep = null; busy('棚卸セットを作っています…');
     try { S.tools.prep = await prepSet(fs, ses); } catch (e) { S.tools.err = e.message; }
     unbusy(); render(); },
@@ -11972,8 +12524,15 @@ const ACTIONS = {
   masterAdmin: () => { S.master.admin = true; S.master.filter = 'すべて'; go('master'); },
   masterAdminEnd: () => { S.master.admin = false; S.master.filter = '棚卸対象'; go('tools'); },
   aggPrint: () => printDiff(),
+  // v3.14 チェックリスト・数え直しの表の絞り込み
+  aggCkCsv: () => checklistCsv(),
+  ckLoad: async () => { const [r] = await pickRaw(false); if (!r) return; const x = await loadChecklist(r); S.agg.pr = 'ck'; LS.set('f_agg_pr', 'ck'); S.agg.rs = 'ck';
+    toast(`チェックリストを読み込みました: ${x.n}品目${x.sheet ? `(シート「${x.sheet}」)` : ''}${x.nHid ? `・Excel で非表示の ${x.nHid}品目は印刷しません` : ''}${x.dup ? `・同じ品目コードの行 ${x.dup}件は1行にまとめました` : ''}`, 5000); render(); },
+  ckClear: () => { if (S.armed !== 'ckClear') { S.armed = 'ckClear'; return render(); } LS.del(CHK_KEY); S.armed = null; if (S.agg.pr.startsWith('ck')) S.agg.pr = 'diff'; S.agg.rr = 'all'; toast('チェックリストを外しました(印刷は従来の差異リストの品目に戻ります)'); render(); },
+  rcReset: () => { Object.assign(S.agg, { rf: 'need', rr: 'all', rq: '', fc: '', fn: '', fm: '', fi: '', fd: '', rw: 'hon' }); S.agg.keep.clear(); render(); },
+  rcQuick: el => { const p = RC_QUICK.find(q => q[0] === el.dataset.k); if (!p) return; Object.assign(S.agg, { rf: p[2], fi: p[3] }); S.agg.keep.clear(); render(); },   // v3.17 よく使う絞り込み
   aggFinal: () => exportGenFinal(),
-  rcAddItem: el => { const c = el.dataset.code; const r = S.agg.result?.rows.find(x => x.code === c); setRecount(c, String(r ? r.qty : 0)); S.agg.q = ''; toast(`${c} を数え直しの表に入れました。数を直してください`, 3500); render(); },
+  rcAddItem: el => { const c = el.dataset.code; const r = S.agg.result?.rows.find(x => x.code === c); setRecount(c, String(r ? r.qty : 0)); S.agg.q = ''; S.agg.keep.add(c); toast(`${c} を数え直しの表に入れました。数を直してください`, 3500); render(); },
   togglePending: () => { S.master.pending = !S.master.pending; render(); },
   more: () => { S.master.limit += 300; render(); },
   saveItem: () => {
@@ -12004,7 +12563,7 @@ const ACTIONS = {
       const list = genStockList(await readTableFile(f)), withStock = list.filter(b => b.qty !== 0), st = stamp(), H = ['品目コード', '品目名', '規格', '管理単位'];
       await shareFilesOrDownload([{ name: `在庫リスト_配布用_${st}.csv`, text: csv([...H, '在庫あり'], withStock.map(b => [b.code, b.name, b.spec, b.unit, 1])) },
         { name: `在庫リスト_管理者用_${st}.csv`, text: csv([...H, '理論在庫数', '倉庫', '他の倉庫の在庫', '他の倉庫のプラス在庫'], list.map(b => [b.code, b.name, b.spec, b.unit, b.qty, list.byLoc ? HONSHA : '全倉庫の合計', othText(b), b.othPos || 0])) }]);
-      const map = new Map(list.map(b => [b.code, b])); map.byLoc = !!list.byLoc; saveBook(map, `在庫リスト_管理者用_${st}.csv`); S.agg.book = map; S.agg.result = null;
+      const map = new Map(list.map(b => [b.code, b])); map.byLoc = !!list.byLoc; map.asOf = list.asOf || ''; saveBook(map, `在庫リスト_管理者用_${st}.csv`); S.agg.book = map; S.agg.result = null;
       const ng = bookNotCountable(map).length;
       S.tools.stock = `${f.name} から ${list.length}品目(在庫が0以外 ${withStock.length}品目)。「在庫リスト_配布用_${st}.csv」と「在庫リスト_管理者用_${st}.csv」をダウンロードし、このPCの集計用にも保存しました(${S.session})。` + (ng ? `棚卸対象のコードなのに品目マスタにない・非表示の品目が ${ng}件あります(設定 → 帳簿在庫 で確認)。` : '');
     } catch (e) { S.tools.err = `${f.name}: ${e.message}`; }
@@ -12072,18 +12631,19 @@ const ACTIONS = {
     await shareFilesOrDownload([genFile(base + '.csv', text), genFile(base + '_修正前.csv', text)]);
     toast(`集約CSV(${rows.length}品目)と「_修正前」をダウンロードしました` + (excluded.length ? `。GENにない品目 ${excluded.length}件(${excluded.slice(0, 5).join('、')}${excluded.length > 5 ? '…' : ''})は入れていません` : ''), 7000); },
   aggExNeed: () => { const R = S.agg.result; if (!R) return;
-    if (!FEATURE_RECOUNT) { const rows = R.rows.filter(r => ['差異あり', '未カウント', '帳簿なし'].includes(r.st)); if (!rows.length) return toast('差異のある品目はありません');
-      return blobDownload(`差異リスト_${fileSafe(S.session)}.csv`, csv(['品目コード', '品目名', '単位', '状態', '帳簿', '集計数', '差異', '担当者', '置き場', '再カウント数', 'メモ'], rows.map(r => [r.code, r.name, r.unit, r.st, r.book, r.qty, r.diff, r.who, r.loc, '', ''])));
+    // v3.18: 差異リスト・要対応は本社倉庫の品目だけ(honRows)
+    if (!FEATURE_RECOUNT) { const rows = honRows().filter(r => ['差異あり', '未カウント', '帳簿なし'].includes(r.st)); if (!rows.length) return toast('差異のある品目はありません');
+      return blobDownload(`差異リスト_${fileSafe(S.session)}.csv`, csv(['品目コード', '品目名', '規格', '単位', '状態', '帳簿', '集計数', '差異', '担当者', '置き場', '再カウント数', 'メモ'], rows.map(r => [r.code, r.name, r.spec, r.unit, r.st, r.book, r.qty, r.diff, r.who, r.loc, '', ''])));
     }
-    const rows = R.rows.filter(r => !aggOut(r)); if (!rows.length) return toast('要対応はありません');
-    blobDownload(`要対応_${fileSafe(S.session)}.csv`, csv(['品目コード', '品目名', '状態', '帳簿', '実在庫', '差異', '担当者', '置き場', '対応'], rows.map(r => [r.code, r.name, r.st, r.book, r.qty, r.diff, r.who, r.loc, needWhy(r) || '設定で出力']))); },
-  aggExAll: () => { const R = S.agg.result; if (!R) return; blobDownload(`集計_${fileSafe(S.session)}.csv`, csv(['品目コード', '品目名', '単位', '帳簿', '初回', '実在庫', '差異', '状態', '修正の方法', '理由', '帳簿にある', '登録件数', '取消件数', '担当者', '置き場'], R.rows.map(r => [r.code, r.name, r.unit, r.book, r.first, r.qty, r.diff, r.st, r.method, r.reason, r.inBook, r.n, r.v, r.who, r.loc]))); },
+    const rows = honRows().filter(r => !aggOut(r)); if (!rows.length) return toast('要対応はありません');
+    blobDownload(`要対応_${fileSafe(S.session)}.csv`, csv(['品目コード', '品目名', '規格', '状態', '帳簿', '実在庫', '差異', '担当者', '置き場', '対応'], rows.map(r => [r.code, r.name, r.spec, r.st, r.book, r.qty, r.diff, r.who, r.loc, needWhy(r) || '設定で出力']))); },
+  aggExAll: () => { const R = S.agg.result; if (!R) return; blobDownload(`集計_${fileSafe(S.session)}.csv`, csv(['品目コード', '品目名', '規格', '単位', '帳簿', '初回', '実在庫', '差異', '状態', '修正の方法', '理由', '帳簿にある', '登録件数', '取消件数', '担当者', '置き場', '倉庫', 'ほかの倉庫の在庫'], R.rows.map(r => [r.code, r.name, r.spec, r.unit, r.book, r.first, r.qty, r.diff, r.st, r.method, r.reason, r.inBook, r.n, r.v, r.who, r.loc, otherWhOnly(r) ? 'ほかの倉庫だけ' : '本社倉庫', r.oth || '']))); },   // v3.18 集計CSV は全件のまま、倉庫の列を足した
   /* v3.0 差異の修正(管理者のPC) */
-  aggExRec: () => { const R = S.agg.result; if (!R) return; const rows = R.rows.filter(r => r.method || r.st !== '差異なし'); if (!rows.length) return toast('修正・差異のある品目はありません');
+  aggExRec: () => { const R = S.agg.result; if (!R) return; const rows = honRows().filter(r => r.method || r.st !== '差異なし'); if (!rows.length) return toast('修正・差異のある品目はありません');   // v3.18 本社倉庫の品目だけ
     blobDownload(`差異修正記録_${fileSafe(S.session)}_${stamp()}.csv`, csv(REC_COLS, rows.map(r => [REC_KIND, S.session, r.code, r.name, r.unit, r.book, r.first, r.qty, r.diff, r.st, r.method, r.round, r.reason, r.fixedBy, r.fixedAt, aggOut(r) ? '出す' : '出さない'])));
     toast('差異修正記録CSVをダウンロードしました。Teams の棚卸フォルダに保存しておくと、PCを替えた時も読み込んで続けられます', 5000); },
   rcAddDiff: () => { const R = S.agg.result; if (!R) return; const req = reqOf(), adj = adjOf(); let n = 0;
-    for (const r of R.rows) if (r.inBook && ['差異あり', '未カウント', '修正済・差異あり'].includes(r.st) && !adj[r.code] && !req[r.code]) { req[r.code] = { round: Math.max(2, r.round + 1), at: nowIso() }; n++; }
+    for (const r of honRows()) if (r.inBook && ['差異あり', '未カウント', '修正済・差異あり'].includes(r.st) && !adj[r.code] && !req[r.code]) { req[r.code] = { round: Math.max(2, r.round + 1), at: nowIso() }; n++; }
     saveReq(req); reRunAgg(); toast(n ? `${n}品目を再修正に入れました。「再修正データを書き出す」で担当者に渡してください` : '入れる品目はありません', 4500); render(); },
   rcReqAdd: () => { const r = S.agg.result?.rows.find(x => x.code === S.agg.open); if (!r) return; const req = reqOf(); req[r.code] = { round: Math.max(2, r.round + 1), at: nowIso() }; saveReq(req); reRunAgg(); render(); },
   rcReqDel: () => { const req = reqOf(); delete req[S.agg.open]; saveReq(req); reRunAgg(); render(); },
@@ -12121,15 +12681,17 @@ const ACTIONS = {
     if (S.armed !== 'resetAll') { S.armed = 'resetAll'; return render(); }
     const u = unexported().length;
     if (u && !confirm(`書き出していない登録が ${u}件 あります。消すと戻せません。それでも全部消しますか?`)) { S.armed = null; return render(); }
-    const KEEP = ['f_user', 'f_cam_dev', 'f_persist', 'f_agg_v3'];
+    const KEEP = ['f_user', 'f_cam_dev', 'f_persist', 'f_agg_v3', 'f_zmap'];   // v3.15 在庫帳と品目コードの対応(管理者が決めたもの)も残す
     try { for (const k of Object.keys(localStorage)) if (k.startsWith(LS_NS) && !KEEP.includes(k.slice(LS_NS.length))) localStorage.removeItem(k); } catch (e) {}
     for (const k of Object.keys(mem)) if (!KEEP.includes(k)) delete mem[k];
     S.armed = null; toast('この端末のデータを全部消しました。開き直します', 3000); setTimeout(() => location.reload(), 1200);
   },
 };
 document.addEventListener('click', async ev => {
-  const el = ev.target.closest('[data-go],[data-act],[data-void],[data-mf],[data-mi],[data-af],[data-pick],[data-rcpick],[data-ao],[data-tpick],[data-guide],[data-calc]'); if (!el) return; const d = el.dataset;
+  const el = ev.target.closest('[data-go],[data-act],[data-void],[data-mf],[data-mi],[data-af],[data-pick],[data-rcpick],[data-ao],[data-tpick],[data-guide],[data-calc],[data-hv],[data-zmf]'); if (!el) return; const d = el.dataset;
   if (d.calc) return calcKey(d.calc);   // v3.12 電卓のキー(画面は描き直さない)
+  if (d.hv) { S.histView = d.hv; return render(); }   // v3.15 履歴: 明細 / 品目ごとの合計
+  if (d.zmf) { S.zmF = d.zmf; return render(); }      // v3.15 在庫帳と品目コードの対応: 絞り込み
   if (d.guide) { S.guideRole = d.guide; return render(); }
   if (d.pick) return pickItem(d.pick);
   if (d.tpick) { S.code = d.tpick; S.codeQuery = ''; S.qty = ''; S.packIdx = 0; go('scan'); setTimeout(() => $('#qtyIn')?.focus(), 50); return; }
@@ -12149,7 +12711,12 @@ document.addEventListener('input', ev => {
   if (id === 'locIn') S.loc = v;
   if (id === 'unkName') S.unkName = v;
   if (id === 'prepSes') S.prepSes = v;
+  if (id === 'prepDate') S.prepDate = v;
+  if (id === 'histQ') { S.histQ = v; render(); }   // v3.15
+  if (id === 'zmQ') { S.zmQ = v; render(); }
   if (id === 'aggQ') { S.agg.q = v; const el = $('#aggQhit'); if (el) el.innerHTML = aggQhit(); }
+  if (id === 'rcQ') { S.agg.rq = v; S.agg.keep.clear(); rcRefresh(); }   // v3.14 検索: 表だけ描き直す(検索欄のフォーカスを残す)
+  if (id === 'rcfC' || id === 'rcfN' || id === 'rcfM') { S.agg[{ rcfC: 'fc', rcfN: 'fn', rcfM: 'fm' }[id]] = v; S.agg.keep.clear(); ev.target.classList.toggle('on', !!v); rcRefresh(); }   // v3.17 表の絞り込みの行(文字)
   if (id === 'mq') { S.master.q = v; S.master.limit = 150; render(); }
   if (id === 'todoQ') { S.todoQ = v; render(); }
   if (id === 'impText') { S.imp.text = v; S.imp.preview = null; }
@@ -12171,21 +12738,33 @@ document.addEventListener('change', ev => {
     const el = $('#sugg'); if (el) el.innerHTML = suggHtml(v);
   }
   if (id === 'packSel') { S.packIdx = +t.value; render(); }
+  // v3.15 在庫帳と品目コードの対応: 選ぶ(空 = 自動に戻す、「-」= 当てない)・品目コードを入れる
+  if (t.classList?.contains('zsel') || t.classList?.contains('zcode')) {
+    const k = t.dataset.k, v = String(t.value || '').normalize('NFKC').trim(), mp = zmap();
+    if (t.classList.contains('zcode')) { if (!v) return; if (!master()[v]) { toast(`品目コード「${v}」は品目マスタにありません`, 4000); t.value = ''; return; } mp[k] = v; }
+    else if (v) mp[k] = v; else delete mp[k];
+    saveZmap(mp); toast(v === '-' ? '当てないことにしました' : v ? `${v} に当てました` : '自動に戻しました'); render();
+  }
   if (id === 'rcReason') S.rcReason[S.code.trim()] = t.value;
   if (id === 'impAll') { S.imp.all = t.checked; S.imp.preview = null; render(); }
   if (id === 'impNewT') S.imp.newTarget = t.checked;
   if (id === 'agPr') { S.agg.pr = t.value; LS.set('f_agg_pr', t.value); render(); }   // v3.13 印刷の絞り込み
+  if (id === 'rcF' || id === 'rcR' || id === 'rcS') { S.agg[{ rcF: 'rf', rcR: 'rr', rcS: 'rs' }[id]] = t.value; S.agg.keep.clear(); render(); }   // v3.14 数え直しの表の絞り込み
+  if (id === 'rcW') { S.agg.rw = t.value; S.agg.keep.clear(); render(); }   // v3.18 倉庫の絞り込み
+  if (id === 'rcfI' || id === 'rcfD') { S.agg[id === 'rcfI' ? 'fi' : 'fd'] = t.value; S.agg.keep.clear(); render(); }   // v3.17 表の絞り込みの行(選ぶ欄。ボタンの押した表示も変わるので全体を描き直す)
   if (['agDate', 'agLoc', 'agInc', 'agZero', 'agEnc'].includes(id)) { const o = S.agg.opt; S.agg.opt = { date: $('#agDate')?.value ?? o.date, loc: $('#agLoc')?.value.trim() ?? o.loc, incDiff: $('#agInc')?.checked ?? o.incDiff, zeroUncounted: $('#agZero')?.checked ?? o.zeroUncounted, enc: $('#agEnc')?.value ?? o.enc }; LS.set('f_agg_opt', S.agg.opt); }
   // v3.6 数え直した数・メモ: 入れた時点で保存(フォーカスが次の欄に移ってから描き直す)
   if (t.classList.contains('rcq') || t.classList.contains('rcm')) {
     const code = t.dataset.code, q = document.querySelector(`.rcq[data-code="${CSS.escape(code)}"]`), m = document.querySelector(`.rcm[data-code="${CSS.escape(code)}"]`);
     if (t.classList.contains('rcm') && !String(q?.value || '').trim()) { if (t.value.trim()) toast('先に「数え直した数」を入れてください'); return; }
+    S.agg.keep.add(code);   // v3.14 入れた行は、絞り込みを変えるまで表に残す
     if (setRecount(code, q?.value, m?.value.trim())) S.agg.done = null;
     setTimeout(render, 0);   // 受け付けなかった値は元に戻す
   }
 });
 document.addEventListener('keydown', ev => { if (ev.key !== 'Enter') return;
   if (ev.target.classList?.contains('rcq')) { ev.preventDefault(); const nx = $('#rcq_' + (+ev.target.dataset.i + 1)); if (nx) nx.focus(); else ev.target.blur(); return; }   // 数え直した数: Enter で次の行へ
+  if (['rcQ', 'rcfC', 'rcfN', 'rcfM'].includes(ev.target.id)) { ev.preventDefault(); $('#rcq_0')?.focus(); return; }   // v3.17 絞り込みの欄も   // v3.14 検索して Enter → 1行目の「数え直した数」へ
   if (ev.target.id === 'codeIn') { ev.preventDefault(); ev.target.blur(); } if (ev.target.id === 'qtyIn') { ev.preventDefault(); register(); } });
 
 if (!S.user.name) S.screen = 'setting';
