@@ -10307,7 +10307,9 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
            マスタCSVの読み込みは統合(端末の未共有の変更を残す)/ GEN向けCSVは Shift-JIS を選べる /
            ホーム画面以外で開いた時・書き出し忘れの警告 / 書き出したCSVから履歴を戻す
    ========================================================= */
-const APP_VERSION = 'file-3.23';
+const APP_VERSION = 'file-3.24';
+/* v3.24(2026-12-25): 差異リストの印刷・CSV に「正解の在庫数」(差の基準の在庫数。製品在庫帳、C コードと在庫帳にない品目は GEN)と「差」の列を足した(ユーザーの指示)。
+   チェックリスト(全部)・差異なし・全件の印刷は、棚卸用紙と同じ5列のまま。集計・GEN取込CSV は変えていない */
 /* v3.23(2026-12-25): 「必ず出す品目」は、差がなくても、在庫も登録もなくても(棚卸数 0 で)差異リストと「4」の表に出す(ユーザーの指示)。集計・GEN取込CSV は変えない */
 /* v3.22(2026-12-25): 差異リストに出さないものを、画面で「分類」「製品記号(品目コードの頭4文字)」ごとに複数まとめて選べるようにした。「必ず出す品目」は隠す設定より優先する(ユーザーの指示)。
    ・分類の名前・必ず出す品目・隠す品目は社内の表(CSV「差異リストの表示設定_….csv」)で持つ。アプリ本体には書かない。画面で変えた内容はこのPCに残り、表に書き出してほかのPCへ渡せる
@@ -11609,6 +11611,10 @@ function printRows(scope = printScope()) {
 const CK_HEAD = ['品目コード', '品目名', '規格 *', '棚卸数', '棚卸備考'];
 // v3.16: 棚卸備考 = 数え直しのメモ+チェックリスト(Excel)の棚卸備考の文(例「※ﾎﾜｲﾄﾎﾞｰﾄﾞにて在庫管理」)
 const ckNoteMap = () => new Map(ckItems().filter(x => x.note).map(x => [x.code, x.note]));
+// v3.24 差異リスト(差異あり・チェックリストのうち差異あり)は、正解の在庫数と差を足した7列
+const DF_HEAD = ['品目コード', '品目名', '規格 *', '正解の在庫数', '棚卸数', '差', '棚卸備考'];
+const isDfScope = scope => scope === 'diff' || scope === 'ckdiff';
+const dfLine = (r, nm) => { const [c, n, sp, q, memo] = ckLine(r, nm), d = rnd((r.qty || 0) - (r.book || 0)); return [c, n, sp, rnd(r.book || 0), q, d, memo]; };
 const ckLine = (r, nm = ckNoteMap()) => [r.code, r.name, r.spec, r.qty, [adjOf()[r.code]?.reason || '', r.ckNote ?? nm.get(r.code) ?? '', S.agg.result?.zk && r.why ? '(GEN基準)' : ''].filter(s => String(s).trim()).join('　')];
 const printTitle = scope => scope.startsWith('ck') ? '棚卸チェックリスト' : scope === 'diff' ? '差異リスト' : scope === 'same' ? '差異なしリスト' : '棚卸リスト(全件)';
 const baseText = () => S.agg.result?.zk ? `製品在庫帳 ${mdOf(S.agg.result.zkDate)}(Cコードと備考に「GEN基準」とある品目は GEN)` : 'GEN(製品在庫帳は未読込)';   // v3.20
@@ -11627,7 +11633,9 @@ function printDiff() {
   // v3.16: 棚卸用紙の「チェックリスト」シートの印刷と同じ見た目(ＭＳ 明朝 11pt を 90% 縮小 ≒ 10pt・見出しは水色・行の高さ 21.95pt×90%・
   //        左上に「棚卸チェックリスト」Meiryo UI 14pt・右上に日付・下にページ/総ページ)。チェックリストの範囲は Excel の空行(区切り)も同じ位置に出す
   const gapTr = '<tr class="gap"><td></td><td></td><td></td><td></td><td></td></tr>';
-  const tr = rows.map(r => { const [c, n, sp, q, memo] = ckLine(r, nm); return (scope === 'ck' ? gapTr.repeat(r.ckGap || 0) : '') + `<tr><td>${esc(c)}</td><td>${esc(n)}</td><td>${esc(sp)}</td><td class="n">${esc(String(q ?? ''))}</td><td class="memo">${esc(memo)}</td></tr>`; }).join('');   // 棚卸数は Excel(標準の書式)と同じく桁区切りなし
+  const df = isDfScope(scope), heads = df ? DF_HEAD : CK_HEAD, wid = df ? [9.5, 23, 15.5, 11, 9, 8, 24] : [9.5, 24, 16, 12.5, 38];
+  const tr = df ? rows.map(r => { const [c, n, sp, bk, q, d, memo] = dfLine(r, nm); return `<tr><td>${esc(c)}</td><td>${esc(n)}</td><td>${esc(sp)}</td><td class="n"><b>${esc(String(bk))}</b></td><td class="n">${esc(String(q ?? ''))}</td><td class="n">${d > 0 ? '+' : ''}${esc(String(d))}</td><td class="memo">${esc(memo)}</td></tr>`; }).join('')
+    : rows.map(r => { const [c, n, sp, q, memo] = ckLine(r, nm); return (scope === 'ck' ? gapTr.repeat(r.ckGap || 0) : '') + `<tr><td>${esc(c)}</td><td>${esc(n)}</td><td>${esc(sp)}</td><td class="n">${esc(String(q ?? ''))}</td><td class="memo">${esc(memo)}</td></tr>`; }).join('');   // 棚卸数は Excel(標準の書式)と同じく桁区切りなし
   const html = `<!doctype html><html lang="ja"><head><meta charset="utf-8"><title>${title} ${esc(S.session)}</title><style>
     body{font-family:"ＭＳ 明朝","MS Mincho","ＭＳ Ｐ明朝",serif;margin:0}
     table{border-collapse:collapse;width:100%;font-size:10pt;table-layout:fixed}
@@ -11640,8 +11648,8 @@ function printDiff() {
       @bottom-left{content:"${cssStr(`棚卸回 ${S.session}・${label}・${rows.length}品目${hideNote(scope)}・差の基準: ${baseText()}`)}";font-size:7pt;color:#777}
       @bottom-center{content:counter(page) "/" counter(pages);font-family:"ＭＳ 明朝","MS Mincho",serif;font-size:10pt}}
   </style></head><body>
-    <table><colgroup><col style="width:9.5%"><col style="width:24%"><col style="width:16%"><col style="width:12.5%"><col style="width:38%"></colgroup>
-    <thead><tr>${CK_HEAD.map(h => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${tr}</tbody></table></body></html>`;
+    <table><colgroup>${wid.map(w => `<col style="width:${w}%">`).join('')}</colgroup>
+    <thead><tr>${heads.map(h => `<th${h === '正解の在庫数' ? ' style="font-size:8.5pt"' : ''}>${esc(h)}</th>`).join('')}</tr></thead><tbody>${tr}</tbody></table></body></html>`;
   const w = window.open('', '_blank');
   if (!w) { checklistCsv(); return toast('印刷の画面を開けなかったので、CSV でダウンロードしました(Excel で開いて印刷)', 5000); }
   w.document.write(html); w.document.close(); setTimeout(() => { try { w.focus(); w.print(); } catch (e) {} }, 300);
@@ -11650,8 +11658,8 @@ function printDiff() {
 function checklistCsv() {
   const scope = printScope(), rows = printRows(scope); if (!rows.length) return toast('出力する品目がありません');
   const title = scope.startsWith('ck') ? 'チェックリスト' : scope === 'diff' ? '差異リスト' : scope === 'same' ? '差異なしリスト' : '棚卸リスト_全件', nm = ckNoteMap();
-  const lines = []; for (const r of rows) { if (scope === 'ck') for (let i = 0; i < (r.ckGap || 0); i++) lines.push(['', '', '', '', '']); lines.push(ckLine(r, nm)); }   // v3.16: 空行(区切り)も Excel と同じ位置に
-  blobDownload(`${title}_${fileSafe(S.session)}_${stamp()}.csv`, csv(CK_HEAD, lines));
+  const lines = []; for (const r of rows) { if (scope === 'ck') for (let i = 0; i < (r.ckGap || 0); i++) lines.push(['', '', '', '', '']); lines.push(isDfScope(scope) ? dfLine(r, nm) : ckLine(r, nm)); }   // v3.16: 空行(区切り)も Excel と同じ位置に
+  blobDownload(`${title}_${fileSafe(S.session)}_${stamp()}.csv`, csv(isDfScope(scope) ? DF_HEAD : CK_HEAD, lines));
   if (hideNote(scope)) toast(`${rows.length}品目を保存しました${hideNote(scope)}`, 6000);
 }
 /* 数え直した数を保存する(空欄 = 数え直しなし = 集計の数のまま) */
@@ -11754,7 +11762,7 @@ function rcTableHtml() {
   // v3.16: 棚卸用紙の入力シートと同じ並び「コード | 品名 | 帳簿在庫 | 実在庫」+ 数え直した数 | 棚卸備考 | 差。品名の2行目に規格(品名だけでは見分けられない品目があるため)。
   //        実在庫 = 提出する数(数え直しを入れたらその数。下に集計の数)。差 = 実在庫 − 帳簿在庫
   // v3.17: 見出しの下に絞り込みの行。条件に合う品目がない時も表(絞り込みの行)は残す
-  return `<p class="small" id="rcCount" style="margin:6px 0">${rcCountHtml(rows, all)}</p><div class="xlwrap"><table class="xl rc"><thead><tr><th class="cd">コード</th><th class="nm">品名</th><th class="bk">帳簿在庫</th><th class="rl">実在庫</th><th class="in">数え直した数</th><th>棚卸備考</th><th>差</th></tr>${rcFltRow()}</thead><tbody id="rcBody">${rcBodyHtml(rows)}</tbody></table></div>`;
+  return `<p class="small" id="rcCount" style="margin:6px 0">${rcCountHtml(rows, all)}</p><div class="xlwrap"><table class="xl rc"><thead><tr><th class="cd">コード</th><th class="nm">品名</th><th class="bk">帳簿在庫<br><span style="font-size:11px">(正解の在庫数)</span></th><th class="rl">実在庫</th><th class="in">数え直した数</th><th>棚卸備考</th><th>差</th></tr>${rcFltRow()}</thead><tbody id="rcBody">${rcBodyHtml(rows)}</tbody></table></div>`;
 }
 function rcBodyHtml(rows) {
   const adj = adjOf();
@@ -12184,7 +12192,7 @@ function scrAgg() {
     </div>
     <div class="field" style="margin-top:0"><label for="agPr">印刷する品目</label><select id="agPr">${printScopes().map(([k, l]) => `<option value="${k}" ${printScope() === k ? 'selected' : ''}>${esc(l)}(${printRows(k).length}品目)</option>`).join('')}</select></div>
     <div class="row"><button class="btn primary" data-act="aggPrint" style="flex:2" ${printRows().length ? '' : 'disabled'}>印刷する(${printRows().length}品目)</button><button class="btn" data-act="aggCkCsv" ${printRows().length ? '' : 'disabled'}>CSV で保存(Excel用)</button></div>
-    <p class="muted small">書式は棚卸用紙のチェックリストと同じ「品目コード・品目名・規格・棚卸数・棚卸備考」(A4縦・題名「棚卸チェックリスト」)。棚卸数は提出する数(数え直した品目は数え直し後)、棚卸備考は数え直しのメモとチェックリストの備考です。紙で確認して違っていた品目は、数を棚卸備考に書いて「4」で入れます。差異リストは本社倉庫の品目だけです(直送・井上倉庫などほかの倉庫にだけ在庫がある品目は出しません)。差異がなければ 3・4 は飛ばして 5 へ。</p>
+    <p class="muted small">書式は棚卸用紙のチェックリストと同じ「品目コード・品目名・規格・棚卸数・棚卸備考」(A4縦・題名「棚卸チェックリスト」)。<b>差異リスト</b>(差異あり)には「<b>正解の在庫数</b>」(差の基準の在庫数)と「差」(棚卸数 − 正解の在庫数)も出します。棚卸数は提出する数(数え直した品目は数え直し後)、棚卸備考は数え直しのメモとチェックリストの備考です。紙で確認して違っていた品目は、数を棚卸備考に書いて「4」で入れます。差異リストは本社倉庫の品目だけです(直送・井上倉庫などほかの倉庫にだけ在庫がある品目は出しません)。差異がなければ 3・4 は飛ばして 5 へ。</p>
     ${A.filter !== 'すべて' || shown.length <= 60 ? `<div class="list">${shown.slice(0, 300).map(r => `<div class="item" style="cursor:default"><div class="main">
       <div><span class="c">${esc(r.code)}</span> <span class="pill ${({ '差異なし': 'ok', '修正済': 'ok', '差異あり': 'bad', '修正済・差異あり': 'warn', '帳簿なし': 'bad', '未カウント': 'warn' })[r.st] || ''}">${esc(stLabel(r.st))}</span></div>
       <div class="small">${esc(r.name)}${r.spec ? `　<span class="muted">${esc(r.spec)}</span>` : ''}</div><div class="muted small">${srcLabel(r)} <b>${fmtN(r.book)}</b>${r.src === 'zk' ? `(GEN ${fmtN(r.gen)})` : ''}・集計 ${fmtN(firstQty(r))}${adj[r.code] ? `・数え直し ${fmtN(r.qty)}` : ''}${r.unit ? ' ' + esc(r.unit) : ''}・${r.n}件${r.who ? '・' + esc(r.who) : ''}${r.loc ? '・' + esc(r.loc) : ''}</div>
